@@ -329,6 +329,9 @@
                     <button onclick="filterByCategory('Religi Inspiratif')" data-cat="Religi Inspiratif" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white transition-all shrink-0">
                         Religi Inspiratif
                     </button>
+                    <button onclick="filterByCategory('Lagu Arab')" data-cat="Lagu Arab" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white transition-all shrink-0">
+                        Lagu Arab
+                    </button>
                 </div>
             </section>
 
@@ -421,6 +424,7 @@
                             <option value="Nasyid Modern">Nasyid Modern</option>
                             <option value="Shalawat Akustik">Shalawat Akustik</option>
                             <option value="Religi Inspiratif">Religi Inspiratif</option>
+                            <option value="Lagu Arab">Lagu Arab</option>
                         </select>
                     </div>
                 </div>
@@ -550,7 +554,20 @@
         // ==========================================
         // 1. DATA LAGU PLAYLIST DARUL HIKAM (KOSONG AWAL)
         // ==========================================
-        const songsData = [];
+        const songsData = [
+            {
+                id: 1,
+                title: "اسأل عليّ الليل",
+                artist: "Lagu Arab",
+                album: "Koleksi Lagu Arab",
+                category: "Lagu Arab",
+                durationSec: 0,
+                liked: false,
+                audioUrl: "LAGU/" + encodeURIComponent("اسأل عليّ الليل.mp3"),
+                gradient: "from-amber-600 to-emerald-900",
+                icon: "fa-music"
+            }
+        ];
 
         const cardGradients = [
             "from-emerald-600 to-teal-900",
@@ -565,7 +582,8 @@
             "Mars & Hymne": "fa-graduation-cap",
             "Nasyid Modern": "fa-microphone-lines",
             "Shalawat Akustik": "fa-guitar",
-            "Religi Inspiratif": "fa-mosque"
+            "Religi Inspiratif": "fa-mosque",
+            "Lagu Arab": "fa-music"
         };
 
         // ==========================================
@@ -583,7 +601,7 @@
         let activeViewMode = 'all'; // 'all' atau 'liked'
         let searchQuery = '';
         let isPlaylistSaved = false;
-        let nextSongId = 1;
+        let nextSongId = 2;
 
         audioPlayer.volume = volume;
 
@@ -1309,6 +1327,10 @@
         // 8. INISIALISASI SAAT HALAMAN DIMUAT
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
+            if (songsData.length > 0) {
+                currentSongIndex = 0;
+                loadSong(0, false);
+            }
             updatePlayerUI();
             updateVolumeUI();
         });
