@@ -421,6 +421,12 @@
       border: 1px solid var(--sp-border);
     }
 
+    .dh-hero-status.error {
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.3);
+      background: rgba(248, 113, 113, 0.1);
+    }
+
     /* ===== LIST HEADER & PLAYLIST ===== */
     .dh-list-head {
       display: flex;
@@ -462,7 +468,7 @@
 
     .dh-song {
       display: grid;
-      grid-template-columns: 32px 44px 1fr auto auto;
+      grid-template-columns: 32px 44px 1fr auto auto auto;
       align-items: center;
       gap: 14px;
       padding: 9px 14px;
@@ -777,19 +783,12 @@
       max-width: 96px;
     }
 
+    .dh-status,
     .dh-empty {
       color: var(--sp-muted);
       text-align: center;
       font-size: 13.5px;
-      padding: 52px 16px;
-      line-height: 1.6;
-    }
-
-    .dh-empty-icon {
-      font-size: 34px;
-      display: block;
-      margin-bottom: 10px;
-      opacity: 0.7;
+      padding: 44px 16px;
     }
 
     /* ============================================================
@@ -953,6 +952,9 @@
         width: 32px;
         height: 32px;
       }
+      .dh-song .dh-songbtn.dh-download {
+        display: none;
+      }
 
       /* Bottom Player Bar Melayang di HP */
       .dh-player-bar {
@@ -1052,7 +1054,7 @@
       </label>
     </div>
 
-    <!-- ===== HERO NOW PLAYING ===== -->
+    <!-- ===== HERO NOW PLAYING (TANPA IFRAME DRIVE) ===== -->
     <div class="dh-now">
       <div class="dh-cover" id="dh-cover">♫</div>
       <div class="dh-now-info">
@@ -1063,7 +1065,7 @@
           <span id="dh-now-badge">PLAYLIST MUSIK DARUL HIKAM</span>
         </div>
         <div class="dh-title" id="dh-current">Pilih lagu dari daftar</div>
-        <div class="dh-artist" id="dh-artist">Darul Hikam Music Library</div>
+        <div class="dh-artist" id="dh-artist">Darul Hikam Music Library • Audio Streaming</div>
 
         <div class="dh-hero-actions">
           <button type="button" class="dh-hero-play-btn" id="dh-hero-play">
@@ -1077,10 +1079,12 @@
 
     <div class="dh-list-head">
       <div class="dh-list-title" id="dh-list-title">Daftar Putar</div>
-      <div class="dh-count" id="dh-count">0 lagu</div>
+      <div class="dh-count" id="dh-count">Memuat...</div>
     </div>
 
-    <div class="dh-list" id="dh-list"></div>
+    <div class="dh-list" id="dh-list">
+      <div class="dh-status">Menghubungkan ke server musik Darul Hikam...</div>
+    </div>
 
     <!-- ===== BOTTOM PLAYER BAR (NATIVE HTML5 AUDIO) ===== -->
     <div class="dh-player-bar">
@@ -1116,25 +1120,13 @@
     </div>
   </main>
 
+  <!-- Elemen Audio Native Tersembunyi (Menggantikan Iframe Google Drive) -->
   <audio id="dh-audio" preload="metadata"></audio>
 </div>
 
 <script>
 (function () {
-  /* =========================================================================
-     DAFTAR LAGU PEMILIK WEB (ISI DI SINI)
-     Contoh pengisian jika sudah memiliki file MP3 di folder Netlify (misal folder /music):
-     {
-       title: "Mars Darul Hikam",
-       artist: "Paduan Suara Darul Hikam",
-       audioUrl: "music/mars-darul-hikam.mp3",
-       coverUrl: ""
-     }
-     ========================================================================= */
-  const songs = [
-    // Kosong — tambahkan daftar lagu Anda di sini
-  ];
-
+  const API = "https://script.google.com/macros/s/AKfycbyz1QW2eZr6E8axgYDgOSClIDFBAANvFzKUGmTDOz4BRDJUryGQCxYLDBWQennUfXZNsA/exec";
   const root = document.getElementById("darul-hikam-player");
   if (!root || root.dataset.started) return;
   root.dataset.started = "yes";
@@ -1142,12 +1134,14 @@
   const $ = id => root.querySelector("#" + id);
   const audio = $("dh-audio");
 
+  let songs = [];
   let filtered = [];
   let current = -1;
   let shuffle = false;
   let repeatMode = 0; // 0: off, 1: all, 2: one
   let playedHistory = [];
   let viewMode = "all"; // 'all' | 'fav'
+  let streamAttempt = 0;
 
   const defaultCover = "♫";
   const LS_AUTOPLAY = "dh_autoplay_enabled";
@@ -1214,8 +1208,25 @@
     return m + ":" + String(s).padStart(2, "0");
   }
 
-  function setStatus(text) {
-    $("dh-audio-status").textContent = text;
+  // ===== URL STREAMING LANGSUNG DARI GOOGLE DRIVE =====
+  function getDriveStreamCandidates(song) {
+    const urls = [];
+    if (song.streamUrl) urls.push(song.streamUrl);
+    if (song.audioUrl) urls.push(song.audioUrl);
+    if (song.id) {
+      urls.push("https://docs.google.com/uc?export=open&id=" + encodeURIComponent(song.id));
+      urls.push("https://drive.google.com/uc?export=download&id=" + encodeURIComponent(song.id));
+    }
+    if (song.downloadUrl && !urls.includes(song.downloadUrl)) {
+      urls.push(song.downloadUrl);
+    }
+    return urls;
+  }
+
+  function setStatus(text, isError) {
+    const el = $("dh-audio-status");
+    el.textContent = text;
+    el.classList.toggle("error", Boolean(isError));
   }
 
   // ===== UPDATE UI STATUS PLAY/PAUSE =====
@@ -1234,8 +1245,8 @@
     const q = $("dh-search").value.toLowerCase().trim();
     filtered = songs.map((s, i) => ({ s, i }))
       .filter(x => {
-        const matchQuery = x.s.title.toLowerCase().includes(q) || (x.s.artist || "").toLowerCase().includes(q);
-        const matchFav = viewMode === "all" || favorites.has(String(x.s.title));
+        const matchQuery = x.s.title.toLowerCase().includes(q);
+        const matchFav = viewMode === "all" || favorites.has(String(x.s.id || x.s.title));
         return matchQuery && matchFav;
       });
 
@@ -1247,9 +1258,9 @@
     if (!filtered.length) {
       const empty = document.createElement("div");
       empty.className = "dh-empty";
-      empty.innerHTML = viewMode === "fav"
-        ? '<span class="dh-empty-icon">💚</span>Belum ada lagu di koleksi favorit Anda.'
-        : (q ? '<span class="dh-empty-icon">🔍</span>Lagu tidak ditemukan.' : '<span class="dh-empty-icon">🎵</span>Daftar putar masih kosong.');
+      empty.textContent = viewMode === "fav"
+        ? "Belum ada lagu di koleksi favorit Anda."
+        : (q ? "Lagu tidak ditemukan." : "Belum ada lagu di Google Drive.");
       list.appendChild(empty);
       return;
     }
@@ -1258,7 +1269,7 @@
 
     filtered.forEach(({ s, i }) => {
       const isCurrent = i === current;
-      const favKey = String(s.title);
+      const favKey = String(s.id || s.title);
       const isFav = favorites.has(favKey);
 
       const item = document.createElement("div");
@@ -1313,7 +1324,18 @@
         else playSong(i);
       });
 
-      item.append(num, cover, meta, favBtn, play);
+      const download = document.createElement("button");
+      download.type = "button";
+      download.className = "dh-songbtn dh-download";
+      download.textContent = "↓";
+      download.title = "Download MP3";
+      download.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const dlUrl = s.downloadUrl || ("https://drive.google.com/uc?export=download&id=" + encodeURIComponent(s.id));
+        window.open(dlUrl, "_blank", "noopener");
+      });
+
+      item.append(num, cover, meta, favBtn, play, download);
       item.addEventListener("click", () => {
         if (isCurrent) togglePlayPause();
         else playSong(i);
@@ -1332,11 +1354,12 @@
     }
   }
 
-  // ===== PLAY SONG =====
+  // ===== PLAY SONG (NATIVE AUDIO STREAM) =====
   function playSong(index) {
     if (index < 0 || index >= songs.length) return;
 
     current = index;
+    streamAttempt = 0;
     const song = songs[index];
 
     $("dh-current").textContent = song.title;
@@ -1354,37 +1377,49 @@
       playedHistory.push(index);
     }
 
-    if (song.audioUrl) {
-      audio.src = song.audioUrl;
-      audio.load();
-      audio.play().then(() => {
-        setStatus("Memutar Audio");
-        syncPlayStateUI(true);
-      }).catch(() => {
-        setStatus("Klik Putar untuk memulai");
-        syncPlayStateUI(false);
-      });
-    }
+    loadAudioCandidate(song);
     render();
   }
 
-  function togglePlayPause() {
-    if (!songs.length) {
-      setStatus("Belum ada lagu di playlist");
+  function loadAudioCandidate(song) {
+    const candidates = getDriveStreamCandidates(song);
+    if (streamAttempt >= candidates.length) {
+      setStatus("Gagal memuat audio (cek izin berbagi file Drive)", true);
+      syncPlayStateUI(false);
       return;
     }
+
+    setStatus("Memuat audio...", false);
+    audio.src = candidates[streamAttempt];
+    audio.load();
+
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        setStatus("Memutar HD Audio", false);
+        syncPlayStateUI(true);
+      }).catch((err) => {
+        if (err.name === "NotAllowedError") {
+          setStatus("Klik tombol Putar untuk memulai suara", false);
+          syncPlayStateUI(false);
+        }
+      });
+    }
+  }
+
+  function togglePlayPause() {
     if (current < 0) {
-      playSong(0);
+      if (songs.length > 0) playSong(0);
       return;
     }
     if (audio.paused) {
       audio.play().then(() => {
-        setStatus("Memutar Audio");
+        setStatus("Memutar HD Audio", false);
         syncPlayStateUI(true);
       }).catch(() => {});
     } else {
       audio.pause();
-      setStatus("Dijeda");
+      setStatus("Dijeda", false);
       syncPlayStateUI(false);
     }
   }
@@ -1403,12 +1438,19 @@
   });
 
   audio.addEventListener("play", () => {
-    setStatus("Memutar Audio");
+    setStatus("Memutar HD Audio", false);
     syncPlayStateUI(true);
   });
 
   audio.addEventListener("pause", () => {
     if (!audio.ended) syncPlayStateUI(false);
+  });
+
+  audio.addEventListener("error", () => {
+    if (current >= 0 && songs[current]) {
+      streamAttempt++;
+      loadAudioCandidate(songs[current]);
+    }
   });
 
   audio.addEventListener("ended", () => {
@@ -1419,7 +1461,7 @@
     }
     if (!autoplayEnabled && repeatMode === 0) {
       syncPlayStateUI(false);
-      setStatus("Selesai diputar");
+      setStatus("Selesai diputar", false);
       return;
     }
     const isLastSong = !shuffle && current === songs.length - 1;
@@ -1507,8 +1549,40 @@
 
   $("dh-search").addEventListener("input", render);
 
-  // Render awal
-  render();
+  // ===== CALLBACK GOOGLE APPS SCRIPT =====
+  window.dhPlaylistCallback = function (data) {
+    if (!data || !data.success || !Array.isArray(data.songs)) {
+      $("dh-list").innerHTML = '<div class="dh-empty">Data playlist tidak valid.</div>';
+      return;
+    }
+    songs = data.songs;
+    render();
+
+    if (songs.length > 0 && current < 0) {
+      current = 0;
+      const song = songs[0];
+      $("dh-current").textContent = song.title;
+      $("dh-artist").textContent = (song.artist || "Darul Hikam Music") + " • Track 1";
+      $("dh-pb-title").textContent = song.title;
+      $("dh-pb-sub").textContent = song.artist || "Darul Hikam Music";
+      setCover($("dh-cover"), song.coverUrl);
+      setCover($("dh-pb-cover"), song.coverUrl);
+
+      if (autoplayEnabled) {
+        loadAudioCandidate(song);
+      } else {
+        setStatus("Siap diputar", false);
+      }
+      render();
+    }
+  };
+
+  const script = document.createElement("script");
+  script.src = API + "?callback=dhPlaylistCallback";
+  script.onerror = () => {
+    $("dh-list").innerHTML = '<div class="dh-empty">Gagal menghubungkan server musik Google Drive.</div>';
+  };
+  document.head.appendChild(script);
 })();
 </script>
 
