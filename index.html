@@ -1138,10 +1138,11 @@
   let filtered = [];
   let current = -1;
   let shuffle = false;
-  let repeatMode = 0; // 0: off, 1: all, 2: one
+  let repeatMode = 0;
   let playedHistory = [];
-  let viewMode = "all"; // 'all' | 'fav'
+  let viewMode = "all";
   let streamAttempt = 0;
+  let currentCandidates = [];
 
   const defaultCover = "♫";
   const LS_AUTOPLAY = "dh_autoplay_enabled";
@@ -1158,7 +1159,7 @@
     try { localStorage.setItem(LS_FAVS, JSON.stringify([...favorites])); } catch (e) {}
   }
 
-  // ===== TOGGLE AUTOPLAY =====
+  // ===== AUTOPLAY =====
   const toggleEl = $("dh-autoplay-toggle");
   const checkEl = $("dh-autoplay-check");
 
@@ -1181,7 +1182,7 @@
     applyAutoplayState(autoplayEnabled);
   });
 
-  // ===== NAVIGASI SIDEBAR =====
+  // ===== NAVIGASI =====
   const navHome = $("nav-home");
   const navSearch = $("nav-search");
   const navFav = $("nav-fav");
@@ -1196,11 +1197,8 @@
 
   navHome.addEventListener("click", () => setActiveNav("all"));
   navFav.addEventListener("click", () => setActiveNav("fav"));
-  navSearch.addEventListener("click", () => {
-    $("dh-search").focus();
-  });
+  navSearch.addEventListener("click", () => $("dh-search").focus());
 
-  // ===== FORMAT WAKTU =====
   function formatTime(sec) {
     if (!isFinite(sec) || sec < 0) return "0:00";
     const m = Math.floor(sec / 60);
@@ -1208,19 +1206,29 @@
     return m + ":" + String(s).padStart(2, "0");
   }
 
-  // ===== URL STREAMING LANGSUNG DARI GOOGLE DRIVE =====
+  // ==================================================================
+  // ★ URL STREAMING — Google Drive usercontent (BISA untuk <audio>)
+  // ==================================================================
   function getDriveStreamCandidates(song) {
     const urls = [];
+    const id = song.id ? String(song.id).trim() : "";
+
     if (song.streamUrl) urls.push(song.streamUrl);
     if (song.audioUrl) urls.push(song.audioUrl);
-    if (song.id) {
-      urls.push("https://docs.google.com/uc?export=open&id=" + encodeURIComponent(song.id));
-      urls.push("https://drive.google.com/uc?export=download&id=" + encodeURIComponent(song.id));
+
+    if (id) {
+      // ★ URL utama yang MENDUKUNG streaming native audio:
+      urls.push("https://usercontent.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media");
+      urls.push("https://docs.googleusercontent.com/drive-viewer/AK7aPaBV8f2iB9b6tE2XnHxS0VvdQ9sZ/view");
+      // Fallback lama:
+      urls.push("https://drive.google.com/uc?export=download&id=" + encodeURIComponent(id) + "&confirm=t");
     }
     if (song.downloadUrl && !urls.includes(song.downloadUrl)) {
       urls.push(song.downloadUrl);
     }
-    return urls;
+
+    // Buang duplikat
+    return [...new Set(urls)];
   }
 
   function setStatus(text, isError) {
@@ -1229,7 +1237,7 @@
     el.classList.toggle("error", Boolean(isError));
   }
 
-  // ===== UPDATE UI STATUS PLAY/PAUSE =====
+  // ===== UI PLAY STATE =====
   function syncPlayStateUI(isPlaying) {
     $("dh-playpause").textContent = isPlaying ? "⏸" : "▶";
     $("dh-hero-play-icon").textContent = isPlaying ? "⏸" : "▶";
@@ -1240,7 +1248,7 @@
     render();
   }
 
-  // ===== RENDER LIST =====
+  // ===== RENDER =====
   function render() {
     const q = $("dh-search").value.toLowerCase().trim();
     filtered = songs.map((s, i) => ({ s, i }))
@@ -1281,23 +1289,17 @@
 
       const cover = document.createElement("div");
       cover.className = "dh-songcover";
-      if (s.coverUrl) {
-        cover.style.backgroundImage = "url('" + s.coverUrl + "')";
-      } else {
-        cover.textContent = defaultCover;
-      }
+      if (s.coverUrl) cover.style.backgroundImage = "url('" + s.coverUrl + "')";
+      else cover.textContent = defaultCover;
 
       const meta = document.createElement("div");
       meta.className = "dh-song-meta";
-
       const name = document.createElement("span");
       name.className = "dh-songname";
       name.textContent = s.title;
-
       const sub = document.createElement("span");
       sub.className = "dh-songsub";
       sub.textContent = s.artist || "Darul Hikam Music";
-
       meta.append(name, sub);
 
       const favBtn = document.createElement("button");
@@ -1317,7 +1319,6 @@
       play.type = "button";
       play.className = "dh-songbtn dh-play";
       play.textContent = (isCurrent && isPlaying) ? "⏸" : "▶";
-      play.title = (isCurrent && isPlaying) ? "Jeda" : "Putar";
       play.addEventListener("click", (e) => {
         e.stopPropagation();
         if (isCurrent) togglePlayPause();
@@ -1345,19 +1346,13 @@
   }
 
   function setCover(el, url) {
-    if (url) {
-      el.style.backgroundImage = "url('" + url + "')";
-      el.textContent = "";
-    } else {
-      el.style.backgroundImage = "";
-      el.textContent = defaultCover;
-    }
+    if (url) { el.style.backgroundImage = "url('" + url + "')"; el.textContent = ""; }
+    else { el.style.backgroundImage = ""; el.textContent = defaultCover; }
   }
 
-  // ===== PLAY SONG (NATIVE AUDIO STREAM) =====
+  // ===== PLAY SONG =====
   function playSong(index) {
     if (index < 0 || index >= songs.length) return;
-
     current = index;
     streamAttempt = 0;
     const song = songs[index];
@@ -1377,33 +1372,44 @@
       playedHistory.push(index);
     }
 
-    loadAudioCandidate(song);
+    currentCandidates = getDriveStreamCandidates(song);
+    loadAudioCandidate();
     render();
   }
 
-  function loadAudioCandidate(song) {
-    const candidates = getDriveStreamCandidates(song);
-    if (streamAttempt >= candidates.length) {
-      setStatus("Gagal memuat audio (cek izin berbagi file Drive)", true);
+  // ★★ Perbaikan utama: try-candidates dengan error handling yang benar
+  function loadAudioCandidate() {
+    if (streamAttempt >= currentCandidates.length) {
+      setStatus("❌ Gagal memuat audio. Pastikan file Drive di-share 'Anyone with the link'.", true);
       syncPlayStateUI(false);
       return;
     }
 
-    setStatus("Memuat audio...", false);
-    audio.src = candidates[streamAttempt];
+    const url = currentCandidates[streamAttempt];
+    console.log("[DH Audio] Mencoba:", url);
+    setStatus("Memuat audio... (" + (streamAttempt + 1) + "/" + currentCandidates.length + ")", false);
+
+    audio.src = url;
     audio.load();
 
     const playPromise = audio.play();
     if (playPromise !== undefined) {
-      playPromise.then(() => {
-        setStatus("Memutar HD Audio", false);
-        syncPlayStateUI(true);
-      }).catch((err) => {
-        if (err.name === "NotAllowedError") {
-          setStatus("Klik tombol Putar untuk memulai suara", false);
-          syncPlayStateUI(false);
-        }
-      });
+      playPromise
+        .then(() => {
+          setStatus("▶ Memutar HD Audio", false);
+          syncPlayStateUI(true);
+        })
+        .catch((err) => {
+          console.warn("[DH Audio] play() gagal:", err.name, err.message);
+          if (err.name === "NotAllowedError") {
+            setStatus("Klik tombol Putar untuk memulai suara", false);
+            syncPlayStateUI(false);
+          } else {
+            // Coba kandidat URL berikutnya
+            streamAttempt++;
+            loadAudioCandidate();
+          }
+        });
     }
   }
 
@@ -1413,13 +1419,15 @@
       return;
     }
     if (audio.paused) {
-      audio.play().then(() => {
-        setStatus("Memutar HD Audio", false);
-        syncPlayStateUI(true);
-      }).catch(() => {});
+      audio.play()
+        .then(() => { setStatus("▶ Memutar HD Audio", false); syncPlayStateUI(true); })
+        .catch((err) => {
+          console.warn("[DH Audio] resume gagal:", err.name);
+          if (err.name === "NotAllowedError") setStatus("Klik sekali lagi untuk memulai", false);
+        });
     } else {
       audio.pause();
-      setStatus("Dijeda", false);
+      setStatus("⏸ Dijeda", false);
       syncPlayStateUI(false);
     }
   }
@@ -1437,26 +1445,23 @@
     }
   });
 
-  audio.addEventListener("play", () => {
-    setStatus("Memutar HD Audio", false);
-    syncPlayStateUI(true);
-  });
+  audio.addEventListener("play", () => { setStatus("▶ Memutar HD Audio", false); syncPlayStateUI(true); });
+  audio.addEventListener("pause", () => { if (!audio.ended) syncPlayStateUI(false); });
 
-  audio.addEventListener("pause", () => {
-    if (!audio.ended) syncPlayStateUI(false);
-  });
-
+  // ★ Error handler yang lebih pintar
   audio.addEventListener("error", () => {
-    if (current >= 0 && songs[current]) {
+    const err = audio.error;
+    console.warn("[DH Audio] error code:", err && err.code, err && err.message);
+    if (current >= 0 && currentCandidates.length) {
       streamAttempt++;
-      loadAudioCandidate(songs[current]);
+      loadAudioCandidate();
     }
   });
 
   audio.addEventListener("ended", () => {
     if (repeatMode === 2) {
       audio.currentTime = 0;
-      audio.play();
+      audio.play().catch(() => {});
       return;
     }
     if (!autoplayEnabled && repeatMode === 0) {
@@ -1464,19 +1469,12 @@
       setStatus("Selesai diputar", false);
       return;
     }
-    const isLastSong = !shuffle && current === songs.length - 1;
-    if (isLastSong && repeatMode === 0 && !autoplayEnabled) {
-      syncPlayStateUI(false);
-      return;
-    }
     nextSong();
   });
 
-  // ===== SEEKBAR & VOLUME =====
+  // ===== SEEK & VOLUME =====
   $("dh-progress").addEventListener("input", (e) => {
-    if (audio.duration) {
-      audio.currentTime = (parseFloat(e.target.value) / 100) * audio.duration;
-    }
+    if (audio.duration) audio.currentTime = (parseFloat(e.target.value) / 100) * audio.duration;
   });
 
   audio.volume = 0.85;
@@ -1501,41 +1499,29 @@
     let next;
     if (shuffle) {
       if (songs.length === 1) next = 0;
-      else {
-        do { next = Math.floor(Math.random() * songs.length); }
-        while (next === current);
-      }
-    } else {
-      next = (current + 1) % songs.length;
-    }
+      else { do { next = Math.floor(Math.random() * songs.length); } while (next === current); }
+    } else next = (current + 1) % songs.length;
     playSong(next);
   }
 
   function prevSong() {
     if (!songs.length) return;
-    if (audio.currentTime > 3) {
-      audio.currentTime = 0;
-      return;
-    }
+    if (audio.currentTime > 3) { audio.currentTime = 0; return; }
     let prev;
     if (shuffle && playedHistory.length > 1) {
       playedHistory.pop();
       prev = playedHistory[playedHistory.length - 1];
-    } else {
-      prev = (current - 1 + songs.length) % songs.length;
-    }
+    } else prev = (current - 1 + songs.length) % songs.length;
     playSong(prev);
   }
 
   $("dh-next").addEventListener("click", nextSong);
   $("dh-prev").addEventListener("click", prevSong);
 
-  // ===== SHUFFLE & REPEAT =====
   $("dh-shuffle").addEventListener("click", () => {
     shuffle = !shuffle;
     $("dh-shuffle").classList.toggle("active", shuffle);
     playedHistory = current >= 0 ? [current] : [];
-    $("dh-shuffle").title = shuffle ? "Acak: AKTIF" : "Acak: NONAKTIF";
   });
 
   $("dh-repeat").addEventListener("click", () => {
@@ -1549,8 +1535,10 @@
 
   $("dh-search").addEventListener("input", render);
 
-  // ===== CALLBACK GOOGLE APPS SCRIPT =====
-  window.dhPlaylistCallback = function (data) {
+  // ==================================================================
+  // ★ LOADER API — coba JSONP dulu, fallback ke fetch JSON biasa
+  // ==================================================================
+  function handlePlaylistData(data) {
     if (!data || !data.success || !Array.isArray(data.songs)) {
       $("dh-list").innerHTML = '<div class="dh-empty">Data playlist tidak valid.</div>';
       return;
@@ -1567,22 +1555,45 @@
       $("dh-pb-sub").textContent = song.artist || "Darul Hikam Music";
       setCover($("dh-cover"), song.coverUrl);
       setCover($("dh-pb-cover"), song.coverUrl);
+      currentCandidates = getDriveStreamCandidates(song);
 
-      if (autoplayEnabled) {
-        loadAudioCandidate(song);
-      } else {
-        setStatus("Siap diputar", false);
-      }
+      if (autoplayEnabled) loadAudioCandidate();
+      else setStatus("Siap diputar", false);
       render();
     }
-  };
+  }
 
-  const script = document.createElement("script");
-  script.src = API + "?callback=dhPlaylistCallback";
-  script.onerror = () => {
-    $("dh-list").innerHTML = '<div class="dh-empty">Gagal menghubungkan server musik Google Drive.</div>';
-  };
-  document.head.appendChild(script);
+  // Metode 1: JSONP
+  window.dhPlaylistCallback = handlePlaylistData;
+
+  function loadViaJsonp() {
+    const script = document.createElement("script");
+    script.src = API + (API.includes("?") ? "&" : "?") + "callback=dhPlaylistCallback";
+    script.onerror = () => {
+      console.warn("[DH API] JSONP gagal, coba fetch...");
+      loadViaFetch();
+    };
+    document.head.appendChild(script);
+  }
+
+  // Metode 2: fetch JSON (untuk Apps Script yang balikin JSON biasa)
+  function loadViaFetch() {
+    fetch(API)
+      .then(r => r.text())
+      .then(txt => {
+        // Apps Script JSONP kadang bungkus: dhPlaylistCallback({...})
+        const m = txt.match(/^[\w$.]+\((.*)\)\s*;?\s*$/s);
+        const jsonStr = m ? m[1] : txt;
+        const data = JSON.parse(jsonStr);
+        handlePlaylistData(data);
+      })
+      .catch(err => {
+        console.error("[DH API] fetch gagal:", err);
+        $("dh-list").innerHTML = '<div class="dh-empty">Gagal menghubungkan server musik. Cek konsol.</div>';
+      });
+  }
+
+  loadViaJsonp();
 })();
 </script>
 
