@@ -1,1590 +1,1317 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PLAYLIST MUSIK DARUL HIKAM</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --sp-black: #070908;
-      --sp-bg: #0f1311;
-      --sp-surface: #161c19;
-      --sp-card: rgba(255, 255, 255, 0.04);
-      --sp-card-hover: rgba(255, 255, 255, 0.09);
-      --sp-green: #1db954;
-      --sp-green-glow: rgba(29, 185, 84, 0.25);
-      --sp-green-hover: #22d661;
-      --sp-gold: #d4af37;
-      --sp-text: #f8fafc;
-      --sp-muted: #94a3b8;
-      --sp-border: rgba(255, 255, 255, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      height: 100%;
-      width: 100%;
-      background-color: var(--sp-black);
-      color: var(--sp-text);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    #darul-hikam-player {
-      display: flex;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      background: var(--sp-black);
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* ===== SIDEBAR (DESKTOP) ===== */
-    .dh-sidebar {
-      width: 245px;
-      background: linear-gradient(180deg, #0b0e0c 0%, #060807 100%);
-      padding: 24px 16px;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      border-right: 1px solid var(--sp-border);
-      transition: width 0.3s ease, padding 0.3s ease;
-    }
-
-    .dh-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 8px 24px;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -0.3px;
-    }
-
-    .dh-brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--sp-green), #128c3e);
-      color: #000;
-      display: grid;
-      place-items: center;
-      font-size: 19px;
-      flex-shrink: 0;
-      box-shadow: 0 6px 16px var(--sp-green-glow);
-    }
-
-    .dh-brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.2;
-    }
-
-    .dh-brand-sub {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--sp-gold);
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .dh-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .dh-nav-item {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      color: var(--sp-muted);
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      border: 1px solid transparent;
-      background: transparent;
-      text-align: left;
-      width: 100%;
-      font-family: inherit;
-    }
-
-    .dh-nav-item:hover {
-      color: var(--sp-text);
-      background: var(--sp-card);
-    }
-
-    .dh-nav-item.active {
-      color: #fff;
-      background: linear-gradient(90deg, rgba(29, 185, 84, 0.16), rgba(29, 185, 84, 0.04));
-      border-color: rgba(29, 185, 84, 0.25);
-    }
-
-    .dh-nav-icon {
-      width: 22px;
-      text-align: center;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-
-    .dh-sidebar-footer {
-      margin-top: auto;
-      padding: 16px 10px 0;
-      border-top: 1px solid var(--sp-border);
-      font-size: 11px;
-      color: #64748b;
-      line-height: 1.6;
-    }
-
-    .dh-sidebar-footer strong {
-      color: var(--sp-muted);
-      display: block;
-      margin-bottom: 4px;
-      font-size: 11px;
-      letter-spacing: 0.5px;
-    }
-
-    /* ===== MAIN AREA ===== */
-    .dh-main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background: radial-gradient(circle at 15% 0%, rgba(29, 185, 84, 0.16) 0%, transparent 45%),
-                  linear-gradient(180deg, #13241b 0%, var(--sp-bg) 280px);
-      min-width: 0;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* ===== TOPBAR ===== */
-    .dh-topbar {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 18px 26px 12px;
-      flex-shrink: 0;
-    }
-
-    .dh-search-wrap {
-      flex: 1;
-      position: relative;
-      min-width: 0;
-    }
-
-    .dh-search-wrap::before {
-      content: "🔍";
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 13px;
-      opacity: 0.65;
-      pointer-events: none;
-    }
-
-    input#dh-search {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.07);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--sp-border);
-      color: var(--sp-text);
-      padding: 11px 16px 11px 42px;
-      border-radius: 500px;
-      outline: none;
-      font-size: 13.5px;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-
-    input#dh-search:focus {
-      border-color: var(--sp-green);
-      background: rgba(255, 255, 255, 0.11);
-      box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.15);
-    }
-
-    input#dh-search::placeholder {
-      color: #94a3b8;
-    }
-
-    /* ===== TOGGLE AUTOPLAY ===== */
-    .dh-autoplay-toggle {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 16px;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 500px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--sp-muted);
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.2s ease;
-      flex-shrink: 0;
-      border: 1px solid var(--sp-border);
-      white-space: nowrap;
-    }
-
-    .dh-autoplay-toggle:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-    }
-
-    .dh-autoplay-toggle.on {
-      color: var(--sp-green);
-      border-color: rgba(29, 185, 84, 0.45);
-      background: rgba(29, 185, 84, 0.12);
-    }
-
-    .dh-autoplay-toggle input {
-      display: none;
-    }
-
-    .dh-autoplay-toggle .dh-switch {
-      width: 32px;
-      height: 18px;
-      background: #475569;
-      border-radius: 99px;
-      position: relative;
-      transition: 0.25s;
-      flex-shrink: 0;
-    }
-
-    .dh-autoplay-toggle .dh-switch::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 14px;
-      height: 14px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .dh-autoplay-toggle.on .dh-switch {
-      background: var(--sp-green);
-    }
-
-    .dh-autoplay-toggle.on .dh-switch::after {
-      left: 16px;
-    }
-
-    /* ===== NOW PLAYING HERO BANNER (SPOTIFY STYLE) ===== */
-    .dh-now {
-      display: flex;
-      gap: 22px;
-      margin: 6px 26px 14px;
-      padding: 20px;
-      background: linear-gradient(135deg, rgba(29, 185, 84, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
-      border: 1px solid var(--sp-border);
-      border-radius: 16px;
-      backdrop-filter: blur(12px);
-      align-items: center;
-      flex-shrink: 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .dh-cover {
-      width: 124px;
-      height: 124px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #1db954, #092c1e);
-      display: grid;
-      place-items: center;
-      font-size: 46px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
-      flex-shrink: 0;
-      overflow: hidden;
-      background-size: cover;
-      background-position: center;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      position: relative;
-    }
-
-    .dh-cover.playing {
-      box-shadow: 0 14px 34px rgba(29, 185, 84, 0.35);
-      border-color: rgba(29, 185, 84, 0.5);
-    }
-
-    .dh-now-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .dh-now-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--sp-green);
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .dh-eq-bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 12px;
-    }
-
-    .dh-eq-bars span {
-      width: 3px;
-      height: 4px;
-      background: var(--sp-green);
-      border-radius: 2px;
-      transition: height 0.2s ease;
-    }
-
-    .dh-eq-bars.animating span:nth-child(1) { animation: eqPulse 0.7s infinite ease-in-out; }
-    .dh-eq-bars.animating span:nth-child(2) { animation: eqPulse 0.5s infinite ease-in-out 0.15s; }
-    .dh-eq-bars.animating span:nth-child(3) { animation: eqPulse 0.8s infinite ease-in-out 0.3s; }
-
-    @keyframes eqPulse {
-      0%, 100% { height: 4px; }
-      50% { height: 12px; }
-    }
-
-    .dh-title {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.25;
-      color: #fff;
-      margin-bottom: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      letter-spacing: -0.4px;
-    }
-
-    .dh-artist {
-      font-size: 13px;
-      color: var(--sp-muted);
-      margin-bottom: 12px;
-    }
-
-    .dh-hero-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .dh-hero-play-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--sp-green);
-      color: #000;
-      border: none;
-      padding: 10px 22px;
-      border-radius: 500px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s ease;
-      box-shadow: 0 6px 20px var(--sp-green-glow);
-    }
-
-    .dh-hero-play-btn:hover {
-      background: var(--sp-green-hover);
-      transform: scale(1.03);
-    }
-
-    .dh-hero-status {
-      font-size: 12px;
-      color: var(--sp-muted);
-      background: rgba(255, 255, 255, 0.05);
-      padding: 6px 12px;
-      border-radius: 500px;
-      border: 1px solid var(--sp-border);
-    }
-
-    .dh-hero-status.error {
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.3);
-      background: rgba(248, 113, 113, 0.1);
-    }
-
-    /* ===== LIST HEADER & PLAYLIST ===== */
-    .dh-list-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 26px 10px;
-      border-bottom: 1px solid var(--sp-border);
-      flex-shrink: 0;
-    }
-
-    .dh-list-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-    }
-
-    .dh-count {
-      color: var(--sp-muted);
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 4px 10px;
-      border-radius: 99px;
-    }
-
-    .dh-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 18px 24px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.2) transparent;
-    }
-
-    .dh-list::-webkit-scrollbar { width: 6px; }
-    .dh-list::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,0.2);
-      border-radius: 10px;
-    }
-
-    .dh-song {
-      display: grid;
-      grid-template-columns: 32px 44px 1fr auto auto auto;
-      align-items: center;
-      gap: 14px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      transition: all 0.18s ease;
-      cursor: pointer;
-      border: 1px solid transparent;
-      margin-bottom: 3px;
-    }
-
-    .dh-song:hover {
-      background: var(--sp-card-hover);
-    }
-
-    .dh-song.active {
-      background: linear-gradient(90deg, rgba(29, 185, 84, 0.18), rgba(29, 185, 84, 0.05));
-      border-color: rgba(29, 185, 84, 0.25);
-    }
-
-    .dh-songnum {
-      color: var(--sp-muted);
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .dh-song.active .dh-songnum {
-      color: var(--sp-green);
-      font-size: 15px;
-    }
-
-    .dh-songcover {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1db954, #0b3024);
-      background-size: cover;
-      background-position: center;
-      display: grid;
-      place-items: center;
-      font-size: 17px;
-      flex-shrink: 0;
-      overflow: hidden;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    }
-
-    .dh-song-meta {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .dh-songname {
-      font-size: 14px;
-      font-weight: 600;
-      color: #f1f5f9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dh-song.active .dh-songname {
-      color: var(--sp-green);
-    }
-
-    .dh-songsub {
-      font-size: 11.5px;
-      color: var(--sp-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dh-songbtn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid transparent;
-      color: var(--sp-muted);
-      cursor: pointer;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 13px;
-      transition: all 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    .dh-songbtn:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.14);
-      transform: scale(1.08);
-    }
-
-    .dh-songbtn.liked {
-      color: var(--sp-green);
-      background: rgba(29, 185, 84, 0.14);
-    }
-
-    .dh-song.active .dh-songbtn.dh-play {
-      background: var(--sp-green);
-      color: #000;
-    }
-
-    /* ===== BOTTOM PLAYER BAR (FULL SPOTIFY CONTROLS) ===== */
-    .dh-player-bar {
-      background: rgba(12, 16, 14, 0.96);
-      backdrop-filter: blur(20px);
-      border-top: 1px solid var(--sp-border);
-      padding: 12px 24px;
-      flex-shrink: 0;
-      z-index: 25;
-    }
-
-    .dh-pb-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .dh-pb-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-      width: 270px;
-      flex-shrink: 0;
-    }
-
-    .dh-pb-cover {
-      width: 50px;
-      height: 50px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1db954, #0b3024);
-      background-size: cover;
-      background-position: center;
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      flex-shrink: 0;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-
-    .dh-pb-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .dh-pb-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dh-pb-sub {
-      font-size: 11.5px;
-      color: var(--sp-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Center Player Controls + Seekbar */
-    .dh-pb-center {
-      flex: 1;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .dh-pb-controls {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .dh-pb-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--sp-muted);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-      transition: all 0.2s ease;
-      position: relative;
-    }
-
-    .dh-pb-btn:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.08);
-      transform: scale(1.08);
-    }
-
-    .dh-pb-btn.dh-main-play {
-      width: 40px;
-      height: 40px;
-      background: #fff;
-      color: #000;
-      font-size: 15px;
-      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.2);
-    }
-
-    .dh-pb-btn.dh-main-play:hover {
-      background: var(--sp-green);
-      color: #000;
-      transform: scale(1.08);
-    }
-
-    .dh-pb-btn.active {
-      color: var(--sp-green);
-    }
-
-    .dh-pb-btn.active::after {
-      content: "";
-      position: absolute;
-      bottom: 2px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 4px;
-      height: 4px;
-      background: var(--sp-green);
-      border-radius: 50%;
-    }
-
-    .dh-progress-wrap {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .dh-time {
-      font-size: 11px;
-      color: var(--sp-muted);
-      font-variant-numeric: tabular-nums;
-      min-width: 36px;
-      text-align: center;
-    }
-
-    input[type="range"].dh-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      flex: 1;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 99px;
-      outline: none;
-      cursor: pointer;
-      transition: height 0.15s ease;
-    }
-
-    input[type="range"].dh-slider:hover {
-      height: 6px;
-    }
-
-    input[type="range"].dh-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #fff;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    input[type="range"].dh-slider:hover::-webkit-slider-thumb {
-      transform: scale(1.2);
-      background: var(--sp-green);
-    }
-
-    /* Volume & Right Controls */
-    .dh-pb-right {
-      width: 270px;
-      flex-shrink: 0;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .dh-vol-btn {
-      background: transparent;
-      border: none;
-      color: var(--sp-muted);
-      cursor: pointer;
-      font-size: 15px;
-      padding: 4px;
-      transition: color 0.2s;
-    }
-
-    .dh-vol-btn:hover {
-      color: #fff;
-    }
-
-    input[type="range"]#dh-volume {
-      max-width: 96px;
-    }
-
-    .dh-status,
-    .dh-empty {
-      color: var(--sp-muted);
-      text-align: center;
-      font-size: 13.5px;
-      padding: 44px 16px;
-    }
-
-    /* ============================================================
-       ====== 1. TAMPILAN TABLET (769px – 1024px) ==================
-       ============================================================ */
-    @media (max-width: 1024px) and (min-width: 769px) {
-      .dh-sidebar {
-        width: 76px;
-        padding: 20px 10px;
-        align-items: center;
-      }
-      .dh-brand {
-        padding: 0 0 20px;
-        justify-content: center;
-      }
-      .dh-brand-text,
-      .dh-nav-item span:not(.dh-nav-icon),
-      .dh-sidebar-footer {
-        display: none;
-      }
-      .dh-nav {
-        width: 100%;
-        align-items: center;
-        gap: 10px;
-      }
-      .dh-nav-item {
-        width: 46px;
-        height: 46px;
-        padding: 0;
-        justify-content: center;
-        border-radius: 12px;
-      }
-      .dh-nav-icon { font-size: 19px; }
-      .dh-topbar { padding: 16px 20px 10px; }
-      .dh-now {
-        margin: 4px 20px 12px;
-        padding: 16px;
-        gap: 16px;
-      }
-      .dh-cover { width: 104px; height: 104px; }
-      .dh-title { font-size: 20px; }
-      .dh-list-head { padding: 8px 20px; }
-      .dh-list { padding: 8px 14px 16px; }
-      .dh-pb-info { width: 200px; }
-      .dh-pb-right { width: 140px; }
-    }
-
-    /* ============================================================
-       ====== 2. TAMPILAN HP / MOBILE (≤ 768px) ====================
-       ============================================================ */
-    @media (max-width: 768px) {
-      #darul-hikam-player {
-        flex-direction: column;
-      }
-
-      /* Header Atas Ringkas */
-      .dh-sidebar {
-        width: 100%;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 14px;
-        border-right: none;
-        border-bottom: 1px solid var(--sp-border);
-        background: rgba(7, 9, 8, 0.95);
-        backdrop-filter: blur(12px);
-        z-index: 30;
-      }
-      .dh-brand {
-        padding: 0;
-        gap: 10px;
-      }
-      .dh-brand-logo {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
-        font-size: 15px;
-      }
-      .dh-brand-name { font-size: 14px; }
-      .dh-brand-sub { display: none; }
-      .dh-nav {
-        flex-direction: row;
-        gap: 6px;
-      }
-      .dh-nav-item {
-        width: 36px;
-        height: 36px;
-        padding: 0;
-        justify-content: center;
-        border-radius: 50%;
-      }
-      .dh-nav-item span:not(.dh-nav-icon),
-      .dh-sidebar-footer {
-        display: none;
-      }
-      .dh-nav-icon { font-size: 16px; }
-
-      /* Search & Autoplay */
-      .dh-topbar {
-        padding: 10px 14px 8px;
-        gap: 8px;
-      }
-      input#dh-search {
-        padding: 9px 14px 9px 38px;
-        font-size: 13px;
-      }
-      .dh-search-wrap::before { left: 13px; }
-      .dh-autoplay-toggle {
-        padding: 7px 10px;
-        gap: 0;
-      }
-      .dh-autoplay-toggle span:not(.dh-switch) {
-        display: none;
-      }
-
-      /* Now Playing Card di HP */
-      .dh-now {
-        margin: 4px 14px 10px;
-        padding: 14px;
-        gap: 14px;
-        border-radius: 14px;
-      }
-      .dh-cover {
-        width: 72px;
-        height: 72px;
-        font-size: 28px;
-        border-radius: 10px;
-      }
-      .dh-title {
-        font-size: 16px;
-      }
-      .dh-artist {
-        font-size: 11.5px;
-        margin-bottom: 8px;
-      }
-      .dh-hero-play-btn {
-        padding: 7px 16px;
-        font-size: 12px;
-      }
-
-      /* List Lagu di HP */
-      .dh-list-head { padding: 6px 14px 8px; }
-      .dh-list-title { font-size: 14px; }
-      .dh-list {
-        padding: 6px 10px 125px;
-      }
-      .dh-song {
-        grid-template-columns: 24px 40px 1fr auto auto;
-        gap: 10px;
-        padding: 8px 8px;
-      }
-      .dh-songcover {
-        width: 40px;
-        height: 40px;
-        border-radius: 7px;
-      }
-      .dh-songname {
-        font-size: 13px;
-      }
-      .dh-songbtn {
-        width: 32px;
-        height: 32px;
-      }
-      .dh-song .dh-songbtn.dh-download {
-        display: none;
-      }
-
-      /* Bottom Player Bar Melayang di HP */
-      .dh-player-bar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-        background: rgba(12, 16, 14, 0.98);
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.75);
-      }
-      .dh-pb-row {
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .dh-pb-info {
-        width: auto;
-        flex: 1;
-        min-width: 0;
-        gap: 10px;
-      }
-      .dh-pb-cover {
-        width: 40px;
-        height: 40px;
-        border-radius: 7px;
-      }
-      .dh-pb-title { font-size: 12.5px; }
-      .dh-pb-sub { font-size: 10.5px; }
-      .dh-pb-center {
-        order: 3;
-        width: 100%;
-        max-width: 100%;
-        flex-basis: 100%;
-        gap: 4px;
-      }
-      .dh-pb-controls {
-        gap: 14px;
-      }
-      .dh-pb-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 13px;
-      }
-      .dh-pb-btn.dh-main-play {
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
-      }
-      .dh-pb-right {
-        display: none;
-      }
-    }
-  </style>
-</head>
-<body>
-
-<div id="darul-hikam-player">
-  <!-- ===== SIDEBAR ===== -->
-  <aside class="dh-sidebar">
-    <div class="dh-brand">
-      <div class="dh-brand-logo">♫</div>
-      <div class="dh-brand-text">
-        <span class="dh-brand-name">DARUL HIKAM</span>
-        <span class="dh-brand-sub">Music Playlist</span>
-      </div>
-    </div>
-    <nav class="dh-nav">
-      <button class="dh-nav-item active" id="nav-home" type="button" title="Beranda">
-        <span class="dh-nav-icon">🏠</span><span>Semua Lagu</span>
-      </button>
-      <button class="dh-nav-item" id="nav-search" type="button" title="Cari">
-        <span class="dh-nav-icon">🔍</span><span>Cari Lagu</span>
-      </button>
-      <button class="dh-nav-item" id="nav-fav" type="button" title="Koleksi Favorit">
-        <span class="dh-nav-icon">💚</span><span>Lagu Disukai</span>
-      </button>
-    </nav>
-    <div class="dh-sidebar-footer">
-      <strong>PLAYLIST MUSIK DARUL HIKAM</strong>
-      Pondok Pesantren Darul Hikam<br>
-      Kuwarasan • Kebumen<br>
-      Jawa Tengah
-    </div>
-  </aside>
-
-  <!-- ===== MAIN ===== -->
-  <main class="dh-main">
-    <div class="dh-topbar">
-      <div class="dh-search-wrap">
-        <input id="dh-search" type="search" placeholder="Cari judul sholawat, nasyid, atau lagu...">
-      </div>
-      <label class="dh-autoplay-toggle" id="dh-autoplay-toggle" title="Putar otomatis lagu berikutnya">
-        <span class="dh-switch"></span>
-        <span>Autoplay</span>
-        <input type="checkbox" id="dh-autoplay-check">
-      </label>
-    </div>
-
-    <!-- ===== HERO NOW PLAYING (TANPA IFRAME DRIVE) ===== -->
-    <div class="dh-now">
-      <div class="dh-cover" id="dh-cover">♫</div>
-      <div class="dh-now-info">
-        <div class="dh-now-label">
-          <span class="dh-eq-bars" id="dh-eq-bars">
-            <span></span><span></span><span></span>
-          </span>
-          <span id="dh-now-badge">PLAYLIST MUSIK DARUL HIKAM</span>
-        </div>
-        <div class="dh-title" id="dh-current">Pilih lagu dari daftar</div>
-        <div class="dh-artist" id="dh-artist">Darul Hikam Music Library • Audio Streaming</div>
-
-        <div class="dh-hero-actions">
-          <button type="button" class="dh-hero-play-btn" id="dh-hero-play">
-            <span id="dh-hero-play-icon">▶</span>
-            <span id="dh-hero-play-text">Putar Playlist</span>
-          </button>
-          <span class="dh-hero-status" id="dh-audio-status">Siap memutar</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="dh-list-head">
-      <div class="dh-list-title" id="dh-list-title">Daftar Putar</div>
-      <div class="dh-count" id="dh-count">Memuat...</div>
-    </div>
-
-    <div class="dh-list" id="dh-list">
-      <div class="dh-status">Menghubungkan ke server musik Darul Hikam...</div>
-    </div>
-
-    <!-- ===== BOTTOM PLAYER BAR (NATIVE HTML5 AUDIO) ===== -->
-    <div class="dh-player-bar">
-      <div class="dh-pb-row">
-        <div class="dh-pb-info">
-          <div class="dh-pb-cover" id="dh-pb-cover">♫</div>
-          <div class="dh-pb-text">
-            <div class="dh-pb-title" id="dh-pb-title">Belum ada lagu</div>
-            <div class="dh-pb-sub" id="dh-pb-sub">Darul Hikam Music</div>
-          </div>
-        </div>
-
-        <div class="dh-pb-center">
-          <div class="dh-pb-controls">
-            <button class="dh-pb-btn dh-shuffle" id="dh-shuffle" title="Acak">🔀</button>
-            <button class="dh-pb-btn" id="dh-prev" title="Sebelumnya">⏮</button>
-            <button class="dh-pb-btn dh-main-play" id="dh-playpause" title="Putar / Jeda">▶</button>
-            <button class="dh-pb-btn" id="dh-next" title="Berikutnya">⏭</button>
-            <button class="dh-pb-btn dh-repeat" id="dh-repeat" title="Ulangi">🔁</button>
-          </div>
-          <div class="dh-progress-wrap">
-            <span class="dh-time" id="dh-time-current">0:00</span>
-            <input type="range" id="dh-progress" class="dh-slider" min="0" max="100" value="0" step="0.1">
-            <span class="dh-time" id="dh-time-duration">0:00</span>
-          </div>
-        </div>
-
-        <div class="dh-pb-right">
-          <button type="button" class="dh-vol-btn" id="dh-mute-btn" title="Bisukan / Suarakan">🔊</button>
-          <input type="range" id="dh-volume" class="dh-slider" min="0" max="1" step="0.02" value="0.85" title="Volume">
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- Elemen Audio Native Tersembunyi (Menggantikan Iframe Google Drive) -->
-  <audio id="dh-audio" preload="metadata"></audio>
-</div>
-
-<script>
-(function () {
-  const API = "https://script.google.com/macros/s/AKfycbyz1QW2eZr6E8axgYDgOSClIDFBAANvFzKUGmTDOz4BRDJUryGQCxYLDBWQennUfXZNsA/exec";
-  const root = document.getElementById("darul-hikam-player");
-  if (!root || root.dataset.started) return;
-  root.dataset.started = "yes";
-
-  const $ = id => root.querySelector("#" + id);
-  const audio = $("dh-audio");
-
-  let songs = [];
-  let filtered = [];
-  let current = -1;
-  let shuffle = false;
-  let repeatMode = 0; // 0: off, 1: all, 2: one
-  let playedHistory = [];
-  let viewMode = "all"; // 'all' | 'fav'
-  let streamAttempt = 0;
-
-  const defaultCover = "♫";
-  const LS_AUTOPLAY = "dh_autoplay_enabled";
-  const LS_FAVS = "dh_favorite_songs";
-
-  // ===== FAVORIT STORAGE =====
-  let favorites = new Set();
-  try {
-    const savedFavs = JSON.parse(localStorage.getItem(LS_FAVS) || "[]");
-    if (Array.isArray(savedFavs)) favorites = new Set(savedFavs);
-  } catch (e) {}
-
-  function saveFavorites() {
-    try { localStorage.setItem(LS_FAVS, JSON.stringify([...favorites])); } catch (e) {}
-  }
-
-  // ===== TOGGLE AUTOPLAY =====
-  const toggleEl = $("dh-autoplay-toggle");
-  const checkEl = $("dh-autoplay-check");
-
-  function applyAutoplayState(on) {
-    checkEl.checked = on;
-    toggleEl.classList.toggle("on", on);
-    try { localStorage.setItem(LS_AUTOPLAY, on ? "1" : "0"); } catch (e) {}
-  }
-
-  let autoplayEnabled = true;
-  try {
-    const v = localStorage.getItem(LS_AUTOPLAY);
-    if (v === "0") autoplayEnabled = false;
-  } catch (e) {}
-  applyAutoplayState(autoplayEnabled);
-
-  toggleEl.addEventListener("click", (e) => {
-    e.preventDefault();
-    autoplayEnabled = !autoplayEnabled;
-    applyAutoplayState(autoplayEnabled);
-  });
-
-  // ===== NAVIGASI SIDEBAR =====
-  const navHome = $("nav-home");
-  const navSearch = $("nav-search");
-  const navFav = $("nav-fav");
-
-  function setActiveNav(mode) {
-    viewMode = mode;
-    navHome.classList.toggle("active", mode === "all");
-    navFav.classList.toggle("active", mode === "fav");
-    $("dh-list-title").textContent = mode === "fav" ? "Lagu Disukai" : "Daftar Putar";
-    render();
-  }
-
-  navHome.addEventListener("click", () => setActiveNav("all"));
-  navFav.addEventListener("click", () => setActiveNav("fav"));
-  navSearch.addEventListener("click", () => {
-    $("dh-search").focus();
-  });
-
-  // ===== FORMAT WAKTU =====
-  function formatTime(sec) {
-    if (!isFinite(sec) || sec < 0) return "0:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return m + ":" + String(s).padStart(2, "0");
-  }
-
-  // ===== URL STREAMING LANGSUNG DARI GOOGLE DRIVE =====
-  function getDriveStreamCandidates(song) {
-    const urls = [];
-    if (song.streamUrl) urls.push(song.streamUrl);
-    if (song.audioUrl) urls.push(song.audioUrl);
-    if (song.id) {
-      urls.push("https://docs.google.com/uc?export=open&id=" + encodeURIComponent(song.id));
-      urls.push("https://drive.google.com/uc?export=download&id=" + encodeURIComponent(song.id));
-    }
-    if (song.downloadUrl && !urls.includes(song.downloadUrl)) {
-      urls.push(song.downloadUrl);
-    }
-    return urls;
-  }
-
-  function setStatus(text, isError) {
-    const el = $("dh-audio-status");
-    el.textContent = text;
-    el.classList.toggle("error", Boolean(isError));
-  }
-
-  // ===== UPDATE UI STATUS PLAY/PAUSE =====
-  function syncPlayStateUI(isPlaying) {
-    $("dh-playpause").textContent = isPlaying ? "⏸" : "▶";
-    $("dh-hero-play-icon").textContent = isPlaying ? "⏸" : "▶";
-    $("dh-hero-play-text").textContent = isPlaying ? "Jeda Lagu" : (current >= 0 ? "Lanjutkan" : "Putar Playlist");
-    $("dh-eq-bars").classList.toggle("animating", isPlaying);
-    $("dh-cover").classList.toggle("playing", isPlaying);
-    $("dh-now-badge").textContent = isPlaying ? "SEDANG DIPUTAR" : "PLAYLIST MUSIK DARUL HIKAM";
-    render();
-  }
-
-  // ===== RENDER LIST =====
-  function render() {
-    const q = $("dh-search").value.toLowerCase().trim();
-    filtered = songs.map((s, i) => ({ s, i }))
-      .filter(x => {
-        const matchQuery = x.s.title.toLowerCase().includes(q);
-        const matchFav = viewMode === "all" || favorites.has(String(x.s.id || x.s.title));
-        return matchQuery && matchFav;
-      });
-
-    $("dh-count").textContent = filtered.length + " / " + songs.length + " lagu";
-
-    const list = $("dh-list");
-    list.replaceChildren();
-
-    if (!filtered.length) {
-      const empty = document.createElement("div");
-      empty.className = "dh-empty";
-      empty.textContent = viewMode === "fav"
-        ? "Belum ada lagu di koleksi favorit Anda."
-        : (q ? "Lagu tidak ditemukan." : "Belum ada lagu di Google Drive.");
-      list.appendChild(empty);
-      return;
-    }
-
-    const isPlaying = !audio.paused && !audio.ended && current >= 0;
-
-    filtered.forEach(({ s, i }) => {
-      const isCurrent = i === current;
-      const favKey = String(s.id || s.title);
-      const isFav = favorites.has(favKey);
-
-      const item = document.createElement("div");
-      item.className = "dh-song" + (isCurrent ? " active" : "");
-
-      const num = document.createElement("span");
-      num.className = "dh-songnum";
-      num.textContent = isCurrent ? (isPlaying ? "ılıl" : "♪") : String(i + 1).padStart(2, "0");
-
-      const cover = document.createElement("div");
-      cover.className = "dh-songcover";
-      if (s.coverUrl) {
-        cover.style.backgroundImage = "url('" + s.coverUrl + "')";
-      } else {
-        cover.textContent = defaultCover;
-      }
-
-      const meta = document.createElement("div");
-      meta.className = "dh-song-meta";
-
-      const name = document.createElement("span");
-      name.className = "dh-songname";
-      name.textContent = s.title;
-
-      const sub = document.createElement("span");
-      sub.className = "dh-songsub";
-      sub.textContent = s.artist || "Darul Hikam Music";
-
-      meta.append(name, sub);
-
-      const favBtn = document.createElement("button");
-      favBtn.type = "button";
-      favBtn.className = "dh-songbtn" + (isFav ? " liked" : "");
-      favBtn.textContent = isFav ? "♥" : "♡";
-      favBtn.title = isFav ? "Hapus dari Lagu Disukai" : "Simpan ke Lagu Disukai";
-      favBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (favorites.has(favKey)) favorites.delete(favKey);
-        else favorites.add(favKey);
-        saveFavorites();
-        render();
-      });
-
-      const play = document.createElement("button");
-      play.type = "button";
-      play.className = "dh-songbtn dh-play";
-      play.textContent = (isCurrent && isPlaying) ? "⏸" : "▶";
-      play.title = (isCurrent && isPlaying) ? "Jeda" : "Putar";
-      play.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (isCurrent) togglePlayPause();
-        else playSong(i);
-      });
-
-      const download = document.createElement("button");
-      download.type = "button";
-      download.className = "dh-songbtn dh-download";
-      download.textContent = "↓";
-      download.title = "Download MP3";
-      download.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const dlUrl = s.downloadUrl || ("https://drive.google.com/uc?export=download&id=" + encodeURIComponent(s.id));
-        window.open(dlUrl, "_blank", "noopener");
-      });
-
-      item.append(num, cover, meta, favBtn, play, download);
-      item.addEventListener("click", () => {
-        if (isCurrent) togglePlayPause();
-        else playSong(i);
-      });
-      list.appendChild(item);
-    });
-  }
-
-  function setCover(el, url) {
-    if (url) {
-      el.style.backgroundImage = "url('" + url + "')";
-      el.textContent = "";
-    } else {
-      el.style.backgroundImage = "";
-      el.textContent = defaultCover;
-    }
-  }
-
-  // ===== PLAY SONG (NATIVE AUDIO STREAM) =====
-  function playSong(index) {
-    if (index < 0 || index >= songs.length) return;
-
-    current = index;
-    streamAttempt = 0;
-    const song = songs[index];
-
-    $("dh-current").textContent = song.title;
-    $("dh-artist").textContent = (song.artist || "Darul Hikam Music") + " • Track " + (index + 1);
-    $("dh-pb-title").textContent = song.title;
-    $("dh-pb-sub").textContent = song.artist || "Darul Hikam Music";
-    $("dh-progress").value = 0;
-    $("dh-time-current").textContent = "0:00";
-    $("dh-time-duration").textContent = "0:00";
-
-    setCover($("dh-cover"), song.coverUrl);
-    setCover($("dh-pb-cover"), song.coverUrl);
-
-    if (shuffle && playedHistory[playedHistory.length - 1] !== index) {
-      playedHistory.push(index);
-    }
-
-    loadAudioCandidate(song);
-    render();
-  }
-
-  function loadAudioCandidate(song) {
-    const candidates = getDriveStreamCandidates(song);
-    if (streamAttempt >= candidates.length) {
-      setStatus("Gagal memuat audio (cek izin berbagi file Drive)", true);
-      syncPlayStateUI(false);
-      return;
-    }
-
-    setStatus("Memuat audio...", false);
-    audio.src = candidates[streamAttempt];
-    audio.load();
-
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise.then(() => {
-        setStatus("Memutar HD Audio", false);
-        syncPlayStateUI(true);
-      }).catch((err) => {
-        if (err.name === "NotAllowedError") {
-          setStatus("Klik tombol Putar untuk memulai suara", false);
-          syncPlayStateUI(false);
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLAYLIST MUSIK DARUL HIKAM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        dh: {
+                            black: '#090D0B',
+                            surface: '#121815',
+                            card: '#18211C',
+                            hover: '#222E28',
+                            emerald: '#10B981',
+                            emeraldDark: '#059669',
+                            gold: '#D4AF37',
+                            goldLight: '#F3E5AB',
+                        }
+                    }
+                }
+            }
         }
-      });
-    }
-  }
+    </script>
 
-  function togglePlayPause() {
-    if (current < 0) {
-      if (songs.length > 0) playSong(0);
-      return;
-    }
-    if (audio.paused) {
-      audio.play().then(() => {
-        setStatus("Memutar HD Audio", false);
-        syncPlayStateUI(true);
-      }).catch(() => {});
-    } else {
-      audio.pause();
-      setStatus("Dijeda", false);
-      syncPlayStateUI(false);
-    }
-  }
+    <style>
+        /* Kustomisasi Scrollbar Elegan */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.5);
+        }
 
-  // ===== AUDIO EVENTS =====
-  audio.addEventListener("loadedmetadata", () => {
-    $("dh-time-duration").textContent = formatTime(audio.duration);
-  });
+        /* Animasi Equalizer Bar */
+        @keyframes eq1 { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+        @keyframes eq2 { 0%, 100% { height: 12px; } 50% { height: 4px; } }
+        @keyframes eq3 { 0%, 100% { height: 6px; } 50% { height: 16px; } }
+        
+        .eq-bar-1 { animation: eq1 0.8s ease-in-out infinite; }
+        .eq-bar-2 { animation: eq2 0.6s ease-in-out infinite; }
+        .eq-bar-3 { animation: eq3 0.9s ease-in-out infinite; }
 
-  audio.addEventListener("timeupdate", () => {
-    if (audio.duration) {
-      const pct = (audio.currentTime / audio.duration) * 100;
-      $("dh-progress").value = pct;
-      $("dh-time-current").textContent = formatTime(audio.currentTime);
-    }
-  });
+        /* Range Slider Kustomisasi (Progress & Volume) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 8px rgba(0,0,0,0.5);
+            opacity: 0;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+        .group:hover input[type="range"]::-webkit-slider-thumb,
+        input[type="range"]:active::-webkit-slider-thumb {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="bg-dh-black text-white font-sans antialiased overflow-hidden select-none h-screen flex flex-col">
 
-  audio.addEventListener("play", () => {
-    setStatus("Memutar HD Audio", false);
-    syncPlayStateUI(true);
-  });
+    <!-- Toast Notification (Pengganti alert) -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-dh-card border border-dh-emerald/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
+            <div class="w-8 h-8 rounded-full bg-dh-emerald/20 text-dh-emerald flex items-center justify-center">
+                <i id="toast-icon" class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <p id="toast-title" class="text-sm font-semibold text-white">Notifikasi</p>
+                <p id="toast-message" class="text-xs text-gray-300">Pesan aksi berhasil dilakukan.</p>
+            </div>
+        </div>
+    </div>
 
-  audio.addEventListener("pause", () => {
-    if (!audio.ended) syncPlayStateUI(false);
-  });
+    <!-- Main Layout Container -->
+    <div class="flex flex-1 overflow-hidden p-0 md:p-2 gap-2">
+        
+        <!-- Sidebar Navigasi (Desktop) -->
+        <aside class="hidden md:flex flex-col w-64 lg:w-72 gap-2 shrink-0">
+            <!-- Blok Navigasi Utama -->
+            <div class="bg-dh-surface rounded-2xl p-4 border border-white/5">
+                <!-- Brand Header -->
+                <div class="flex items-center gap-3 px-2 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-dh-emerald to-dh-gold flex items-center justify-center shadow-lg shadow-dh-emerald/20">
+                        <i class="fa-solid fa-mosque text-dh-black text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-bold text-sm tracking-wide text-white leading-tight">DARUL HIKAM</h1>
+                        <p class="text-[11px] text-dh-gold font-medium tracking-wider">AUDIO STREAM</p>
+                    </div>
+                </div>
 
-  audio.addEventListener("error", () => {
-    if (current >= 0 && songs[current]) {
-      streamAttempt++;
-      loadAudioCandidate(songs[current]);
-    }
-  });
+                <nav class="space-y-1">
+                    <button onclick="setNav('beranda')" id="nav-beranda" class="nav-btn w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-semibold text-white bg-dh-hover transition-all">
+                        <i class="fa-solid fa-house text-base w-5 text-dh-emerald"></i>
+                        <span>Beranda</span>
+                    </button>
+                    <button onclick="focusSearch()" id="nav-cari" class="nav-btn w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-magnifying-glass text-base w-5"></i>
+                        <span>Cari Lagu</span>
+                    </button>
+                </nav>
+            </div>
 
-  audio.addEventListener("ended", () => {
-    if (repeatMode === 2) {
-      audio.currentTime = 0;
-      audio.play();
-      return;
-    }
-    if (!autoplayEnabled && repeatMode === 0) {
-      syncPlayStateUI(false);
-      setStatus("Selesai diputar", false);
-      return;
-    }
-    const isLastSong = !shuffle && current === songs.length - 1;
-    if (isLastSong && repeatMode === 0 && !autoplayEnabled) {
-      syncPlayStateUI(false);
-      return;
-    }
-    nextSong();
-  });
+            <!-- Blok Koleksi & Playlist -->
+            <div class="bg-dh-surface rounded-2xl p-4 flex-1 flex flex-col overflow-hidden border border-white/5">
+                <div class="flex items-center justify-between px-2 mb-4">
+                    <button onclick="setNav('koleksi')" class="flex items-center gap-3 text-gray-300 hover:text-white transition-colors font-semibold text-sm">
+                        <i class="fa-solid fa-book-bookmark text-base text-dh-gold"></i>
+                        <span>Koleksi Kamu</span>
+                    </button>
+                    <button onclick="showToast('Info Koleksi', 'Menampilkan semua playlist & lagu favorit Anda.')" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white transition-colors" title="Filter Koleksi">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                </div>
 
-  // ===== SEEKBAR & VOLUME =====
-  $("dh-progress").addEventListener("input", (e) => {
-    if (audio.duration) {
-      audio.currentTime = (parseFloat(e.target.value) / 100) * audio.duration;
-    }
-  });
+                <!-- Filter Pill di Sidebar -->
+                <div class="flex gap-2 px-1 mb-4">
+                    <button onclick="filterSidebar('all')" class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white hover:bg-white/20 transition">Playlist</button>
+                    <button onclick="filterSidebar('liked')" class="px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition">Disukai (<span id="sidebar-liked-count">0</span>)</button>
+                </div>
 
-  audio.volume = 0.85;
-  $("dh-volume").addEventListener("input", (e) => {
-    const val = parseFloat(e.target.value);
-    audio.volume = val;
-    audio.muted = val === 0;
-    $("dh-mute-btn").textContent = val === 0 ? "🔇" : (val < 0.5 ? "🔉" : "🔊");
-  });
+                <!-- Daftar Playlist -->
+                <div class="space-y-1.5 overflow-y-auto flex-1 pr-1">
+                    <!-- Playlist Utama (Aktif) -->
+                    <div onclick="selectPlaylistView('all')" id="pl-card-all" class="pl-sidebar-item flex items-center gap-3 p-2 rounded-xl bg-dh-hover/80 border border-dh-emerald/30 cursor-pointer transition-all">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-emerald-600 via-teal-800 to-amber-600 flex items-center justify-center shrink-0 shadow-md">
+                            <i class="fa-solid fa-star-and-crescent text-white text-lg"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-dh-emerald truncate">Playlist Musik Darul Hikam</p>
+                            <p class="text-xs text-gray-400 truncate">Playlist • Official DH</p>
+                        </div>
+                        <i class="fa-solid fa-volume-high text-dh-emerald text-xs mr-1"></i>
+                    </div>
 
-  $("dh-mute-btn").addEventListener("click", () => {
-    audio.muted = !audio.muted;
-    $("dh-mute-btn").textContent = audio.muted ? "🔇" : "🔊";
-  });
+                    <!-- Playlist Lagu Disukai -->
+                    <div onclick="selectPlaylistView('liked')" id="pl-card-liked" class="pl-sidebar-item flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 cursor-pointer transition-all">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-amber-500 to-emerald-800 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-heart text-white text-base"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-white truncate">Lagu Favorit Kamu</p>
+                            <p class="text-xs text-gray-400 truncate">Playlist • <span id="pl-liked-subcount">0</span> lagu</p>
+                        </div>
+                    </div>
 
-  // ===== CONTROLS =====
-  $("dh-playpause").addEventListener("click", togglePlayPause);
-  $("dh-hero-play").addEventListener("click", togglePlayPause);
+                    <!-- Playlist Kurasi 2 -->
+                    <div onclick="filterByCategory('Mars & Hymne')" class="pl-sidebar-item flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 cursor-pointer transition-all">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-emerald-900 to-slate-800 border border-white/10 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-graduation-cap text-dh-gold text-base"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-white truncate">Semangat Berakhlak & Berprestasi</p>
+                            <p class="text-xs text-gray-400 truncate">Kurasi • Mars & Hymne</p>
+                        </div>
+                    </div>
 
-  function nextSong() {
-    if (!songs.length) return;
-    let next;
-    if (shuffle) {
-      if (songs.length === 1) next = 0;
-      else {
-        do { next = Math.floor(Math.random() * songs.length); }
-        while (next === current);
-      }
-    } else {
-      next = (current + 1) % songs.length;
-    }
-    playSong(next);
-  }
+                    <!-- Playlist Kurasi 3 -->
+                    <div onclick="filterByCategory('Shalawat Akustik')" class="pl-sidebar-item flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 cursor-pointer transition-all">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-teal-900 to-emerald-950 border border-white/10 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-guitar text-dh-emerald text-base"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-white truncate">Tadabbur & Shalawat Senja</p>
+                            <p class="text-xs text-gray-400 truncate">Kurasi • Akustik Religi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
 
-  function prevSong() {
-    if (!songs.length) return;
-    if (audio.currentTime > 3) {
-      audio.currentTime = 0;
-      return;
-    }
-    let prev;
-    if (shuffle && playedHistory.length > 1) {
-      playedHistory.pop();
-      prev = playedHistory[playedHistory.length - 1];
-    } else {
-      prev = (current - 1 + songs.length) % songs.length;
-    }
-    playSong(prev);
-  }
+        <!-- Konten Utama (Main View) -->
+        <main id="main-scroll-container" class="flex-1 bg-dh-surface md:rounded-2xl overflow-y-auto relative border border-white/5 flex flex-col">
+            
+            <!-- Top Sticky Bar (Search & Profile) -->
+            <header class="sticky top-0 z-30 bg-dh-surface/85 backdrop-blur-xl px-4 md:px-8 py-3.5 flex items-center justify-between gap-4 border-b border-white/5">
+                <!-- Mobile Brand & Navigasi Cepat -->
+                <div class="flex items-center gap-2.5 md:hidden">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-dh-emerald to-dh-gold flex items-center justify-center">
+                        <i class="fa-solid fa-mosque text-dh-black text-sm"></i>
+                    </div>
+                    <span class="font-display font-bold text-xs tracking-wider text-white">DARUL HIKAM</span>
+                </div>
 
-  $("dh-next").addEventListener("click", nextSong);
-  $("dh-prev").addEventListener("click", prevSong);
+                <!-- Search Input Bar -->
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Cari judul lagu, nasyid, atau artis..." 
+                        class="w-full bg-dh-card/90 hover:bg-dh-hover focus:bg-dh-hover text-sm text-white placeholder-gray-400 pl-10 pr-9 py-2 rounded-full border border-white/10 focus:border-dh-emerald focus:outline-none transition-all"
+                    >
+                    <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
 
-  // ===== SHUFFLE & REPEAT =====
-  $("dh-shuffle").addEventListener("click", () => {
-    shuffle = !shuffle;
-    $("dh-shuffle").classList.toggle("active", shuffle);
-    playedHistory = current >= 0 ? [current] : [];
-    $("dh-shuffle").title = shuffle ? "Acak: AKTIF" : "Acak: NONAKTIF";
-  });
+                <!-- Badge Info / Audio Status -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openUploadModal()" class="flex items-center gap-2 bg-dh-emerald hover:bg-emerald-400 text-dh-black px-3.5 py-1.5 rounded-full text-xs font-bold shadow-md shadow-dh-emerald/20 transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Lagu</span>
+                    </button>
+                    <button onclick="showToast('Darul Hikam Official', 'Silakan unggah file audio MP3/WAV/OGG Anda untuk mulai memutar musik.')" class="w-8 h-8 rounded-full bg-gradient-to-tr from-dh-emerald to-dh-gold p-0.5 shadow-md" title="Profil Darul Hikam">
+                        <div class="w-full h-full bg-dh-black rounded-full flex items-center justify-center text-xs font-bold text-dh-gold">
+                            DH
+                        </div>
+                    </button>
+                </div>
+            </header>
 
-  $("dh-repeat").addEventListener("click", () => {
-    repeatMode = (repeatMode + 1) % 3;
-    const btn = $("dh-repeat");
-    btn.classList.toggle("active", repeatMode !== 0);
-    if (repeatMode === 0) { btn.textContent = "🔁"; btn.title = "Ulangi: NONAKTIF"; }
-    else if (repeatMode === 1) { btn.textContent = "🔁"; btn.title = "Ulangi: SEMUA LAGU"; }
-    else { btn.textContent = "🔂"; btn.title = "Ulangi: LAGU INI"; }
-  });
+            <!-- Hero Header Playlist -->
+            <section class="relative px-4 md:px-8 pt-6 pb-8 bg-gradient-to-b from-emerald-950/90 via-dh-surface/95 to-dh-surface">
+                <!-- Dekorasi Cahaya Latar -->
+                <div class="absolute top-0 right-10 w-72 h-72 bg-dh-emerald/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute top-10 left-1/3 w-56 h-56 bg-dh-gold/10 rounded-full blur-3xl pointer-events-none"></div>
 
-  $("dh-search").addEventListener("input", render);
+                <div class="relative flex flex-col sm:flex-row items-center sm:items-end gap-6">
+                    <!-- Cover Art Playlist -->
+                    <div class="w-44 h-44 sm:w-48 sm:h-48 lg:w-56 lg:h-56 rounded-2xl shadow-2xl shadow-black/60 shrink-0 relative overflow-hidden group border border-dh-gold/30 bg-gradient-to-br from-emerald-700 via-teal-900 to-gray-950 flex flex-col items-center justify-center p-4 text-center">
+                        <!-- Pola Geometris Islami Halus -->
+                        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#D4AF37 1px, transparent 1px); background-size: 16px 16px;"></div>
+                        <div class="w-16 h-16 rounded-2xl bg-dh-gold/20 border border-dh-gold/50 flex items-center justify-center mb-3 backdrop-blur-sm group-hover:scale-110 transition-transform duration-500">
+                            <i class="fa-solid fa-mosque text-3xl text-dh-gold"></i>
+                        </div>
+                        <span class="text-[10px] uppercase tracking-[0.25em] text-dh-goldLight font-semibold">Official Playlist</span>
+                        <h2 class="font-display font-extrabold text-lg sm:text-xl text-white leading-tight mt-1 drop-shadow">DARUL HIKAM</h2>
+                        <span class="text-[11px] text-emerald-200/80 mt-1">Berakhlak & Berprestasi</span>
+                    </div>
 
-  // ===== CALLBACK GOOGLE APPS SCRIPT =====
-  window.dhPlaylistCallback = function (data) {
-    if (!data || !data.success || !Array.isArray(data.songs)) {
-      $("dh-list").innerHTML = '<div class="dh-empty">Data playlist tidak valid.</div>';
-      return;
-    }
-    songs = data.songs;
-    render();
+                    <!-- Detail Metadata Playlist -->
+                    <div class="flex-1 text-center sm:text-left">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dh-emerald/20 border border-dh-emerald/30 text-dh-emerald text-xs font-semibold mb-2">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Playlist Resmi Terkurasi</span>
+                        </div>
+                        <h1 id="hero-title" class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl text-white tracking-tight mb-3">
+                            PLAYLIST MUSIK DARUL HIKAM
+                        </h1>
+                        <p id="hero-desc" class="text-sm text-gray-300 max-w-2xl mb-4 leading-relaxed">
+                            Kumpulan melodi inspiratif, Mars & Hymne Darul Hikam, nasyid kontemporer, serta lantunan shalawat akustik untuk menemani aktivitas belajar dan tadabbur.
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-gray-300 font-medium">
+                            <span class="flex items-center gap-1.5 text-white font-semibold">
+                                <span class="w-5 h-5 rounded-full bg-dh-gold text-dh-black inline-flex items-center justify-center text-[10px] font-bold">DH</span>
+                                Darul Hikam Music
+                            </span>
+                            <span>•</span>
+                            <span id="playlist-stats">0 Lagu</span>
+                            <span>•</span>
+                            <span id="playlist-duration" class="text-gray-400">0 mnt 0 dtk</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-    if (songs.length > 0 && current < 0) {
-      current = 0;
-      const song = songs[0];
-      $("dh-current").textContent = song.title;
-      $("dh-artist").textContent = (song.artist || "Darul Hikam Music") + " • Track 1";
-      $("dh-pb-title").textContent = song.title;
-      $("dh-pb-sub").textContent = song.artist || "Darul Hikam Music";
-      setCover($("dh-cover"), song.coverUrl);
-      setCover($("dh-pb-cover"), song.coverUrl);
+            <!-- Action Controls & Category Filter Bar -->
+            <section class="px-4 md:px-8 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-dh-surface/60">
+                <!-- Tombol Aksi Utama -->
+                <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+                    <button onclick="togglePlayPause()" id="hero-play-btn" class="w-14 h-14 rounded-full bg-dh-emerald hover:bg-emerald-400 hover:scale-105 active:scale-95 text-dh-black flex items-center justify-center shadow-lg shadow-dh-emerald/30 transition-all">
+                        <i id="hero-play-icon" class="fa-solid fa-play text-xl ml-0.5"></i>
+                    </button>
 
-      if (autoplayEnabled) {
-        loadAudioCandidate(song);
-      } else {
-        setStatus("Siap diputar", false);
-      }
-      render();
-    }
-  };
+                    <button onclick="toggleShuffle()" id="hero-shuffle-btn" class="w-10 h-10 rounded-full hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors" title="Acak Urutan (Shuffle)">
+                        <i class="fa-solid fa-shuffle text-lg"></i>
+                    </button>
 
-  const script = document.createElement("script");
-  script.src = API + "?callback=dhPlaylistCallback";
-  script.onerror = () => {
-    $("dh-list").innerHTML = '<div class="dh-empty">Gagal menghubungkan server musik Google Drive.</div>';
-  };
-  document.head.appendChild(script);
-})();
-</script>
+                    <button onclick="openUploadModal()" class="px-4 py-2 rounded-full bg-dh-card border border-dh-emerald/50 hover:bg-dh-emerald hover:text-dh-black text-xs font-semibold text-dh-emerald transition-all flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>+ Tambah Lagu / Upload MP3</span>
+                    </button>
 
+                    <button onclick="toggleSavePlaylist()" id="save-playlist-btn" class="px-4 py-2 rounded-full border border-white/20 hover:border-dh-gold text-xs font-semibold text-white hover:text-dh-gold transition-all flex items-center gap-2">
+                        <i id="save-playlist-icon" class="fa-regular fa-bookmark"></i>
+                        <span id="save-playlist-text">Simpan Koleksi</span>
+                    </button>
+                </div>
+
+                <!-- Filter Kategori (Pills) -->
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                    <button onclick="filterByCategory('Semua')" data-cat="Semua" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-dh-emerald text-dh-black transition-all shrink-0">
+                        Semua
+                    </button>
+                    <button onclick="filterByCategory('Mars & Hymne')" data-cat="Mars & Hymne" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white transition-all shrink-0">
+                        Mars & Hymne
+                    </button>
+                    <button onclick="filterByCategory('Nasyid Modern')" data-cat="Nasyid Modern" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white transition-all shrink-0">
+                        Nasyid Modern
+                    </button>
+                    <button onclick="filterByCategory('Shalawat Akustik')" data-cat="Shalawat Akustik" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white transition-all shrink-0">
+                        Shalawat Akustik
+                    </button>
+                    <button onclick="filterByCategory('Religi Inspiratif')" data-cat="Religi Inspiratif" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white transition-all shrink-0">
+                        Religi Inspiratif
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tabel Daftar Lagu -->
+            <section class="px-2 md:px-8 pb-28 md:pb-10 flex-1">
+                <!-- Header Kolom Tabel -->
+                <div class="grid grid-cols-[32px_1fr_auto] md:grid-cols-[40px_4fr_3fr_2fr_80px] gap-4 px-4 py-2.5 text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-white/10 mb-2">
+                    <div class="text-center">#</div>
+                    <div>Judul</div>
+                    <div class="hidden md:block">Album / Kategori</div>
+                    <div class="hidden md:block">Nuansa</div>
+                    <div class="text-right pr-2"><i class="fa-regular fa-clock"></i></div>
+                </div>
+
+                <!-- Container Baris Lagu -->
+                <div id="song-list-container" class="space-y-1">
+                    <!-- Diisi secara dinamis oleh JavaScript -->
+                </div>
+
+                <!-- Empty State jika playlist kosong atau pencarian tidak ditemukan -->
+                <div id="empty-state" class="py-16 px-4 text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-dh-card border border-dh-emerald/20 mx-auto flex items-center justify-center text-dh-emerald mb-4 shadow-lg">
+                        <i id="empty-state-icon" class="fa-solid fa-compact-disc text-3xl"></i>
+                    </div>
+                    <h3 id="empty-state-title" class="text-lg font-display font-bold text-white mb-1.5">Playlist Masih Kosong</h3>
+                    <p id="empty-state-desc" class="text-xs sm:text-sm text-gray-400 max-w-md mx-auto mb-5 leading-relaxed">
+                        Belum ada lagu dalam daftar putar. Tambahkan file audio lokal Anda (MP3, WAV, OGG) untuk mulai mendengarkan musik di playlist ini.
+                    </p>
+                    <div class="flex items-center justify-center gap-3 flex-wrap">
+                        <button id="empty-upload-btn" onclick="openUploadModal()" class="px-5 py-2.5 rounded-full bg-dh-emerald text-dh-black text-xs font-bold hover:bg-emerald-400 transition flex items-center gap-2 shadow-lg shadow-dh-emerald/20">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>+ Tambah Lagu / Upload MP3</span>
+                        </button>
+                        <button id="empty-reset-btn" onclick="resetFilters()" class="hidden px-4 py-2.5 rounded-full bg-white/10 text-white text-xs font-semibold hover:bg-white/20 transition">
+                            Reset Filter
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal Upload / Tambah Lagu -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-dh-surface border border-white/10 rounded-2xl w-full max-w-md p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-dh-emerald/20 text-dh-emerald flex items-center justify-center">
+                        <i class="fa-solid fa-music"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-white">Tambah Lagu ke Playlist</h3>
+                        <p class="text-[11px] text-gray-400">Format didukung: MP3, WAV, OGG</p>
+                    </div>
+                </div>
+                <button onclick="closeUploadModal()" class="w-8 h-8 rounded-full hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="upload-form" onsubmit="handleAddSongs(event)" class="space-y-4">
+                <!-- Dropzone / Input File -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">Pilih File Audio *</label>
+                    <label for="audio-file-input" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-white/15 hover:border-dh-emerald/60 rounded-xl bg-dh-card/60 hover:bg-dh-hover/60 cursor-pointer transition-all px-4 text-center">
+                        <i class="fa-solid fa-cloud-arrow-up text-2xl text-dh-emerald mb-1.5"></i>
+                        <span id="file-label-text" class="text-xs font-medium text-white truncate max-w-full">Klik untuk memilih file MP3 / WAV / OGG</span>
+                        <span class="text-[11px] text-gray-400 mt-0.5">Bisa memilih satu atau beberapa file sekaligus</span>
+                        <input id="audio-file-input" type="file" accept="audio/*,.mp3,.wav,.ogg" multiple required class="hidden" onchange="onFileSelected(event)">
+                    </label>
+                </div>
+
+                <!-- Judul Lagu (Opsional jika upload banyak) -->
+                <div>
+                    <label for="song-title-input" class="block text-xs font-semibold text-gray-300 mb-1.5">Judul Lagu</label>
+                    <input type="text" id="song-title-input" placeholder="Otomatis dari nama file jika dikosongkan" class="w-full bg-dh-card text-sm text-white placeholder-gray-500 px-3.5 py-2.5 rounded-xl border border-white/10 focus:border-dh-emerald focus:outline-none">
+                </div>
+
+                <!-- Nama Artis & Kategori -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="song-artist-input" class="block text-xs font-semibold text-gray-300 mb-1.5">Artis / Penyanyi</label>
+                        <input type="text" id="song-artist-input" placeholder="Contoh: Darul Hikam" class="w-full bg-dh-card text-sm text-white placeholder-gray-500 px-3.5 py-2.5 rounded-xl border border-white/10 focus:border-dh-emerald focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="song-category-input" class="block text-xs font-semibold text-gray-300 mb-1.5">Kategori</label>
+                        <select id="song-category-input" class="w-full bg-dh-card text-sm text-white px-3 py-2.5 rounded-xl border border-white/10 focus:border-dh-emerald focus:outline-none">
+                            <option value="Mars & Hymne">Mars & Hymne</option>
+                            <option value="Nasyid Modern">Nasyid Modern</option>
+                            <option value="Shalawat Akustik">Shalawat Akustik</option>
+                            <option value="Religi Inspiratif">Religi Inspiratif</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tombol Submit -->
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-gray-300 hover:bg-white/10 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-full bg-dh-emerald hover:bg-emerald-400 text-dh-black text-xs font-bold shadow-lg shadow-dh-emerald/20 transition flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambahkan ke Playlist</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bottom Music Player Bar -->
+    <footer class="h-24 bg-[#070A08]/95 backdrop-blur-2xl border-t border-white/10 px-3 md:px-6 flex items-center justify-between gap-2 md:gap-4 z-40 shrink-0">
+        
+        <!-- 1. Info Lagu Sedang Diputar (Kiri) -->
+        <div class="flex items-center gap-3 w-auto sm:w-[30%] min-w-0">
+            <div id="player-cover" class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-gradient-to-br from-dh-emerald to-teal-900 flex items-center justify-center shrink-0 shadow-lg border border-white/10 relative overflow-hidden">
+                <i id="player-cover-icon" class="fa-solid fa-music text-white text-lg"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                    <h4 id="player-title" class="text-sm font-bold text-white truncate">Belum ada lagu dipilih</h4>
+                </div>
+                <p id="player-artist" class="text-xs text-gray-400 truncate mt-0.5">Unggah lagu MP3 untuk memulai</p>
+            </div>
+            <button onclick="toggleCurrentLike()" id="player-like-btn" class="p-2 text-gray-400 hover:text-dh-emerald transition-colors shrink-0" title="Sukai Lagu Ini">
+                <i id="player-like-icon" class="fa-regular fa-heart text-base"></i>
+            </button>
+        </div>
+
+        <!-- 2. Kontrol Pemutaran & Progress Bar (Tengah) -->
+        <div class="flex flex-col items-center justify-center flex-1 max-w-xl">
+            <!-- Tombol Kontrol -->
+            <div class="flex items-center gap-4 md:gap-6 mb-1.5">
+                <button onclick="toggleShuffle()" id="btn-shuffle" class="hidden sm:flex text-gray-400 hover:text-white transition-colors relative" title="Acak">
+                    <i class="fa-solid fa-shuffle text-sm"></i>
+                    <span id="shuffle-dot" class="hidden w-1 h-1 rounded-full bg-dh-emerald absolute -bottom-1.5 left-1/2 -translate-x-1/2"></span>
+                </button>
+
+                <button onclick="prevSong()" class="text-gray-300 hover:text-white transition-colors p-1" title="Sebelumnya">
+                    <i class="fa-solid fa-backward-step text-base md:text-lg"></i>
+                </button>
+
+                <button onclick="togglePlayPause()" id="btn-play-pause" class="w-9 h-9 md:w-10 md:h-10 rounded-full bg-white hover:scale-105 active:scale-95 text-dh-black flex items-center justify-center shadow-md transition-all" title="Putar / Jeda">
+                    <i id="play-pause-icon" class="fa-solid fa-play text-sm md:text-base ml-0.5"></i>
+                </button>
+
+                <button onclick="nextSong()" class="text-gray-300 hover:text-white transition-colors p-1" title="Berikutnya">
+                    <i class="fa-solid fa-forward-step text-base md:text-lg"></i>
+                </button>
+
+                <button onclick="toggleRepeat()" id="btn-repeat" class="hidden sm:flex text-gray-400 hover:text-white transition-colors relative" title="Ulangi">
+                    <i class="fa-solid fa-repeat text-sm"></i>
+                    <span id="repeat-dot" class="hidden w-1 h-1 rounded-full bg-dh-emerald absolute -bottom-1.5 left-1/2 -translate-x-1/2"></span>
+                </button>
+            </div>
+
+            <!-- Progress Bar / Scrubber -->
+            <div class="w-full flex items-center gap-2.5 text-[11px] font-medium text-gray-400">
+                <span id="current-time" class="w-9 text-right tabular-nums">0:00</span>
+                
+                <div class="relative flex-1 h-4 flex items-center group cursor-pointer" id="progress-container">
+                    <!-- Track Background -->
+                    <div class="w-full h-1 bg-white/15 rounded-full overflow-hidden">
+                        <div id="progress-fill" class="h-full bg-dh-emerald group-hover:bg-emerald-400 rounded-full w-0 transition-all duration-75"></div>
+                    </div>
+                    <!-- Range Input Invisible untuk Interaksi Halus -->
+                    <input type="range" id="progress-slider" min="0" max="100" value="0" step="0.1" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                </div>
+
+                <span id="total-duration" class="w-9 tabular-nums">0:00</span>
+            </div>
+        </div>
+
+        <!-- 3. Volume & Extra Controls (Kanan - Desktop) -->
+        <div class="hidden md:flex items-center justify-end gap-3 w-[30%]">
+            <button onclick="openUploadModal()" class="px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 text-[11px] font-medium text-dh-gold flex items-center gap-1.5 transition" title="Unggah File Audio Lokal">
+                <i class="fa-solid fa-folder-plus"></i>
+                <span>Upload Audio</span>
+            </button>
+
+            <button onclick="toggleMute()" id="btn-mute" class="text-gray-400 hover:text-white transition-colors p-1.5" title="Bisukan / Suarakan">
+                <i id="volume-icon" class="fa-solid fa-volume-high text-sm"></i>
+            </button>
+
+            <div class="relative w-24 h-4 flex items-center group">
+                <div class="w-full h-1 bg-white/15 rounded-full overflow-hidden">
+                    <div id="volume-fill" class="h-full bg-white group-hover:bg-dh-emerald rounded-full w-3/4"></div>
+                </div>
+                <input type="range" id="volume-slider" min="0" max="100" value="75" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden bg-dh-black border-t border-white/10 flex items-center justify-around py-2 text-[10px] font-medium text-gray-400 shrink-0">
+        <button onclick="selectPlaylistView('all')" id="mob-nav-all" class="flex flex-col items-center gap-1 text-dh-emerald">
+            <i class="fa-solid fa-house text-base"></i>
+            <span>Beranda</span>
+        </button>
+        <button onclick="focusSearch()" id="mob-nav-search" class="flex flex-col items-center gap-1 hover:text-white">
+            <i class="fa-solid fa-magnifying-glass text-base"></i>
+            <span>Cari</span>
+        </button>
+        <button onclick="openUploadModal()" class="flex flex-col items-center gap-1 text-dh-gold hover:text-white">
+            <i class="fa-solid fa-circle-plus text-base"></i>
+            <span>Tambah</span>
+        </button>
+        <button onclick="selectPlaylistView('liked')" id="mob-nav-liked" class="flex flex-col items-center gap-1 hover:text-white">
+            <i class="fa-solid fa-heart text-base"></i>
+            <span>Favorit (<span id="mob-liked-count">0</span>)</span>
+        </button>
+    </nav>
+
+    <!-- HTML5 Audio Element -->
+    <audio id="html5-audio-player" preload="metadata"></audio>
+
+    <!-- JavaScript Logic & HTML5 Audio Player -->
+    <script>
+        // ==========================================
+        // 1. DATA LAGU PLAYLIST DARUL HIKAM (KOSONG AWAL)
+        // ==========================================
+        const songsData = [];
+
+        const cardGradients = [
+            "from-emerald-600 to-teal-900",
+            "from-amber-600 to-emerald-900",
+            "from-teal-600 to-emerald-950",
+            "from-emerald-800 to-slate-900",
+            "from-green-700 to-teal-950",
+            "from-yellow-700 to-emerald-950"
+        ];
+
+        const categoryIcons = {
+            "Mars & Hymne": "fa-graduation-cap",
+            "Nasyid Modern": "fa-microphone-lines",
+            "Shalawat Akustik": "fa-guitar",
+            "Religi Inspiratif": "fa-mosque"
+        };
+
+        // ==========================================
+        // 2. STATE APLIKASI & HTML5 AUDIO
+        // ==========================================
+        const audioPlayer = document.getElementById('html5-audio-player');
+        let currentSongIndex = -1;
+        let isPlaying = false;
+        let currentTime = 0;
+        let volume = 0.75;
+        let isMuted = false;
+        let isShuffle = false;
+        let repeatMode = 0; // 0: Off, 1: Repeat All, 2: Repeat One
+        let activeCategory = 'Semua';
+        let activeViewMode = 'all'; // 'all' atau 'liked'
+        let searchQuery = '';
+        let isPlaylistSaved = false;
+        let nextSongId = 1;
+
+        audioPlayer.volume = volume;
+
+        // ==========================================
+        // 3. EVENT LISTENER HTML5 AUDIO PLAYER
+        // ==========================================
+        audioPlayer.addEventListener('timeupdate', () => {
+            if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
+            currentTime = audioPlayer.currentTime;
+            const duration = audioPlayer.duration;
+
+            if (currentSongIndex >= 0 && songsData[currentSongIndex]) {
+                songsData[currentSongIndex].durationSec = Math.floor(duration);
+            }
+
+            document.getElementById('current-time').textContent = formatTime(currentTime);
+            document.getElementById('total-duration').textContent = formatTime(duration);
+
+            const percent = (currentTime / duration) * 100;
+            document.getElementById('progress-fill').style.width = `${percent}%`;
+            document.getElementById('progress-slider').value = percent;
+        });
+
+        audioPlayer.addEventListener('loadedmetadata', () => {
+            if (currentSongIndex >= 0 && songsData[currentSongIndex] && !isNaN(audioPlayer.duration)) {
+                songsData[currentSongIndex].durationSec = Math.floor(audioPlayer.duration);
+                document.getElementById('total-duration').textContent = formatTime(audioPlayer.duration);
+                renderSongList();
+            }
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            handleSongEnd();
+        });
+
+        audioPlayer.addEventListener('play', () => {
+            isPlaying = true;
+            updatePlayIcons();
+            renderSongList();
+        });
+
+        audioPlayer.addEventListener('pause', () => {
+            isPlaying = false;
+            updatePlayIcons();
+            renderSongList();
+        });
+
+        // ==========================================
+        // 4. MODAL UPLOAD & TAMBAH FILE AUDIO LOKAL
+        // ==========================================
+        function openUploadModal() {
+            const modal = document.getElementById('upload-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUploadModal() {
+            const modal = document.getElementById('upload-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('upload-form').reset();
+            document.getElementById('file-label-text').textContent = 'Klik untuk memilih file MP3 / WAV / OGG';
+        }
+
+        function onFileSelected(event) {
+            const files = event.target.files;
+            const labelText = document.getElementById('file-label-text');
+            const titleInput = document.getElementById('song-title-input');
+
+            if (!files || files.length === 0) {
+                labelText.textContent = 'Klik untuk memilih file MP3 / WAV / OGG';
+                return;
+            }
+
+            if (files.length === 1) {
+                labelText.textContent = files[0].name;
+                if (!titleInput.value.trim()) {
+                    titleInput.value = files[0].name.replace(/\.[^/.]+$/, "");
+                }
+            } else {
+                labelText.textContent = `${files.length} file audio dipilih`;
+            }
+        }
+
+        function getAudioDuration(url) {
+            return new Promise((resolve) => {
+                const tempAudio = new Audio();
+                tempAudio.preload = 'metadata';
+                tempAudio.onloadedmetadata = () => {
+                    resolve(isNaN(tempAudio.duration) ? 0 : Math.floor(tempAudio.duration));
+                };
+                tempAudio.onerror = () => resolve(0);
+                tempAudio.src = url;
+            });
+        }
+
+        async function handleAddSongs(event) {
+            event.preventDefault();
+            const fileInput = document.getElementById('audio-file-input');
+            const files = Array.from(fileInput.files || []);
+            if (files.length === 0) return;
+
+            const customTitle = document.getElementById('song-title-input').value.trim();
+            const customArtist = document.getElementById('song-artist-input').value.trim() || 'Darul Hikam Audio';
+            const category = document.getElementById('song-category-input').value;
+
+            const wasEmpty = songsData.length === 0;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const objectUrl = URL.createObjectURL(file);
+                const durationSec = await getAudioDuration(objectUrl);
+                const cleanFileName = file.name.replace(/\.[^/.]+$/, "");
+                const finalTitle = (files.length === 1 && customTitle) ? customTitle : cleanFileName;
+
+                songsData.push({
+                    id: nextSongId++,
+                    title: finalTitle,
+                    artist: customArtist,
+                    album: "Koleksi Lokal DH",
+                    category: category,
+                    durationSec: durationSec,
+                    liked: false,
+                    audioUrl: objectUrl,
+                    gradient: cardGradients[(nextSongId) % cardGradients.length],
+                    icon: categoryIcons[category] || "fa-music"
+                });
+            }
+
+            closeUploadModal();
+            showToast('Lagu Ditambahkan', `${files.length} lagu berhasil masuk ke playlist.`);
+
+            if (wasEmpty && songsData.length > 0) {
+                currentSongIndex = 0;
+                loadSong(0, false);
+            }
+            updatePlayerUI();
+        }
+
+        function deleteSongById(id) {
+            const idx = songsData.findIndex(s => s.id === id);
+            if (idx === -1) return;
+
+            const removed = songsData[idx];
+            if (removed.audioUrl) {
+                URL.revokeObjectURL(removed.audioUrl);
+            }
+
+            songsData.splice(idx, 1);
+
+            if (songsData.length === 0) {
+                audioPlayer.pause();
+                audioPlayer.removeAttribute('src');
+                currentSongIndex = -1;
+                isPlaying = false;
+                currentTime = 0;
+            } else if (idx === currentSongIndex) {
+                currentSongIndex = idx % songsData.length;
+                loadSong(currentSongIndex, isPlaying);
+            } else if (idx < currentSongIndex) {
+                currentSongIndex--;
+            }
+
+            showToast('Lagu Dihapus', `"${removed.title}" dihapus dari daftar putar.`, 'fa-trash');
+            updatePlayerUI();
+        }
+
+        // ==========================================
+        // 5. FORMAT WAKTU & UTILITAS
+        // ==========================================
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function showToast(title, message, iconClass = 'fa-check') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').className = `fa-solid ${iconClass}`;
+
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 6. RENDER DAFTAR LAGU & UI
+        // ==========================================
+        function getFilteredSongs() {
+            return songsData.filter(song => {
+                const matchesView = activeViewMode === 'all' || (activeViewMode === 'liked' && song.liked);
+                const matchesCat = activeCategory === 'Semua' || song.category === activeCategory;
+                const q = searchQuery.toLowerCase().trim();
+                const matchesSearch = !q || 
+                    song.title.toLowerCase().includes(q) || 
+                    song.artist.toLowerCase().includes(q) || 
+                    song.album.toLowerCase().includes(q) ||
+                    song.category.toLowerCase().includes(q);
+                return matchesView && matchesCat && matchesSearch;
+            });
+        }
+
+        function renderSongList() {
+            const container = document.getElementById('song-list-container');
+            const emptyState = document.getElementById('empty-state');
+            const filtered = getFilteredSongs();
+
+            // Update statistik header
+            const totalSec = filtered.reduce((acc, s) => acc + (s.durationSec || 0), 0);
+            const totalMins = Math.floor(totalSec / 60);
+            const remSecs = totalSec % 60;
+            document.getElementById('playlist-stats').textContent = `${filtered.length} Lagu`;
+            document.getElementById('playlist-duration').textContent = `${totalMins} mnt ${remSecs} dtk`;
+
+            // Update counter lagu disukai
+            const likedCount = songsData.filter(s => s.liked).length;
+            document.getElementById('sidebar-liked-count').textContent = likedCount;
+            document.getElementById('pl-liked-subcount').textContent = likedCount;
+            document.getElementById('mob-liked-count').textContent = likedCount;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+
+                const emptyTitle = document.getElementById('empty-state-title');
+                const emptyDesc = document.getElementById('empty-state-desc');
+                const emptyResetBtn = document.getElementById('empty-reset-btn');
+
+                if (songsData.length === 0) {
+                    emptyTitle.textContent = 'Playlist Masih Kosong';
+                    emptyDesc.textContent = 'Belum ada lagu dalam daftar putar. Tambahkan file audio lokal Anda (MP3, WAV, OGG) untuk mulai mendengarkan musik di playlist ini.';
+                    emptyResetBtn.classList.add('hidden');
+                } else {
+                    emptyTitle.textContent = 'Tidak ada lagu yang cocok';
+                    emptyDesc.textContent = 'Tidak ditemukan lagu pada filter atau kata kunci pencarian saat ini.';
+                    emptyResetBtn.classList.remove('hidden');
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const activeSongId = (currentSongIndex >= 0 && songsData[currentSongIndex]) ? songsData[currentSongIndex].id : null;
+
+            container.innerHTML = filtered.map((song, idx) => {
+                const isCurrent = song.id === activeSongId;
+                const isCurrentPlaying = isCurrent && isPlaying;
+
+                return `
+                <div onclick="playSongById(${song.id})" 
+                     class="group grid grid-cols-[32px_1fr_auto] md:grid-cols-[40px_4fr_3fr_2fr_105px] gap-4 items-center px-4 py-2.5 rounded-xl cursor-pointer transition-all ${isCurrent ? 'bg-dh-hover/90 border border-dh-emerald/20' : 'hover:bg-white/5 border border-transparent'}">
+                    
+                    <!-- Kolom Nomor / Equalizer / Play Icon -->
+                    <div class="flex items-center justify-center text-sm font-medium">
+                        ${isCurrentPlaying ? `
+                            <div class="flex items-end gap-0.5 h-4">
+                                <span class="w-1 bg-dh-emerald rounded-full eq-bar-1"></span>
+                                <span class="w-1 bg-dh-emerald rounded-full eq-bar-2"></span>
+                                <span class="w-1 bg-dh-emerald rounded-full eq-bar-3"></span>
+                            </div>
+                        ` : `
+                            <span class="group-hover:hidden ${isCurrent ? 'text-dh-emerald font-bold' : 'text-gray-400'}">${idx + 1}</span>
+                            <i class="fa-solid fa-play hidden group-hover:inline text-white text-xs"></i>
+                        `}
+                    </div>
+
+                    <!-- Kolom Cover Mini & Judul + Artis -->
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br ${song.gradient} flex items-center justify-center shrink-0 shadow relative">
+                            <i class="fa-solid ${song.icon} text-white/90 text-sm"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold truncate ${isCurrent ? 'text-dh-emerald' : 'text-white group-hover:text-dh-emerald transition-colors'}">
+                                ${song.title}
+                            </p>
+                            <p class="text-xs text-gray-400 truncate mt-0.5">${song.artist}</p>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Album (Desktop) -->
+                    <div class="hidden md:block text-xs text-gray-400 truncate group-hover:text-gray-300">
+                        ${song.album}
+                    </div>
+
+                    <!-- Kolom Kategori Badge (Desktop) -->
+                    <div class="hidden md:flex items-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-white/5 text-gray-300 border border-white/5">
+                            ${song.category}
+                        </span>
+                    </div>
+
+                    <!-- Kolom Like, Hapus & Durasi -->
+                    <div class="flex items-center justify-end gap-2">
+                        <button onclick="event.stopPropagation(); toggleSongLike(${song.id})" 
+                                class="p-1.5 rounded-full hover:bg-white/10 transition-colors ${song.liked ? 'text-dh-emerald opacity-100' : 'text-gray-400 opacity-70 group-hover:opacity-100 hover:text-white'}"
+                                title="${song.liked ? 'Hapus dari Favorit' : 'Tambah ke Favorit'}">
+                            <i class="${song.liked ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
+                        </button>
+                        <button onclick="event.stopPropagation(); deleteSongById(${song.id})" 
+                                class="p-1.5 rounded-full hover:bg-red-500/20 text-gray-400 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
+                                title="Hapus Lagu">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                        <span class="text-xs text-gray-400 tabular-nums w-9 text-right">
+                            ${formatTime(song.durationSec)}
+                        </span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function updatePlayIcons() {
+            const playIcon = document.getElementById('play-pause-icon');
+            const heroPlayIcon = document.getElementById('hero-play-icon');
+            if (isPlaying) {
+                playIcon.className = 'fa-solid fa-pause text-sm md:text-base';
+                heroPlayIcon.className = 'fa-solid fa-pause text-xl';
+            } else {
+                playIcon.className = 'fa-solid fa-play text-sm md:text-base ml-0.5';
+                heroPlayIcon.className = 'fa-solid fa-play text-xl ml-0.5';
+            }
+        }
+
+        function updatePlayerUI() {
+            const song = (currentSongIndex >= 0 && songsData[currentSongIndex]) ? songsData[currentSongIndex] : null;
+            const coverEl = document.getElementById('player-cover');
+            const likeIcon = document.getElementById('player-like-icon');
+            const likeBtn = document.getElementById('player-like-btn');
+
+            if (!song) {
+                document.getElementById('player-title').textContent = 'Belum ada lagu dipilih';
+                document.getElementById('player-artist').textContent = 'Unggah lagu MP3 untuk memulai';
+                document.getElementById('total-duration').textContent = '0:00';
+                document.getElementById('current-time').textContent = '0:00';
+                document.getElementById('progress-fill').style.width = '0%';
+                document.getElementById('progress-slider').value = 0;
+
+                coverEl.className = 'w-12 h-12 md:w-14 md:h-14 rounded-xl bg-gradient-to-br from-dh-emerald to-teal-900 flex items-center justify-center shrink-0 shadow-lg border border-white/10 relative overflow-hidden';
+                document.getElementById('player-cover-icon').className = 'fa-solid fa-music text-white text-lg';
+
+                likeIcon.className = 'fa-regular fa-heart text-base';
+                likeBtn.classList.remove('text-dh-emerald');
+                likeBtn.classList.add('text-gray-400');
+
+                updatePlayIcons();
+                renderSongList();
+                return;
+            }
+
+            // Update Bottom Bar Info
+            document.getElementById('player-title').textContent = song.title;
+            document.getElementById('player-artist').textContent = song.artist;
+            document.getElementById('total-duration').textContent = formatTime(song.durationSec);
+            document.getElementById('current-time').textContent = formatTime(currentTime);
+
+            // Update Cover Gradient & Icon di Player Bar
+            coverEl.className = `w-12 h-12 md:w-14 md:h-14 rounded-xl bg-gradient-to-br ${song.gradient} flex items-center justify-center shrink-0 shadow-lg border border-white/10 relative overflow-hidden`;
+            document.getElementById('player-cover-icon').className = `fa-solid ${song.icon} text-white text-lg`;
+
+            // Update Like Icon di Player Bar
+            if (song.liked) {
+                likeIcon.className = 'fa-solid fa-heart text-base';
+                likeBtn.classList.add('text-dh-emerald');
+                likeBtn.classList.remove('text-gray-400');
+            } else {
+                likeIcon.className = 'fa-regular fa-heart text-base';
+                likeBtn.classList.remove('text-dh-emerald');
+                likeBtn.classList.add('text-gray-400');
+            }
+
+            updatePlayIcons();
+
+            // Update Progress Bar
+            const percent = song.durationSec > 0 ? (currentTime / song.durationSec) * 100 : 0;
+            document.getElementById('progress-fill').style.width = `${percent}%`;
+            document.getElementById('progress-slider').value = percent;
+
+            renderSongList();
+        }
+
+        // ==========================================
+        // 7. KONTROL PEMUTARAN MUSIK HTML5 AUDIO
+        // ==========================================
+        function loadSong(index, autoPlay = true) {
+            if (index < 0 || index >= songsData.length) return;
+            currentSongIndex = index;
+            currentTime = 0;
+            const song = songsData[index];
+
+            audioPlayer.src = song.audioUrl;
+            audioPlayer.load();
+
+            if (autoPlay) {
+                audioPlayer.play().catch(() => {
+                    isPlaying = false;
+                    updatePlayerUI();
+                });
+            } else {
+                isPlaying = false;
+            }
+            updatePlayerUI();
+        }
+
+        function playSongById(id) {
+            const index = songsData.findIndex(s => s.id === id);
+            if (index === -1) return;
+
+            if (currentSongIndex === index && audioPlayer.src) {
+                togglePlayPause();
+                return;
+            }
+
+            loadSong(index, true);
+        }
+
+        function togglePlayPause() {
+            if (songsData.length === 0) {
+                openUploadModal();
+                return;
+            }
+
+            if (currentSongIndex === -1 || !audioPlayer.src) {
+                loadSong(0, true);
+                return;
+            }
+
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+            } else {
+                audioPlayer.pause();
+            }
+        }
+
+        function handleSongEnd() {
+            if (repeatMode === 2) {
+                audioPlayer.currentTime = 0;
+                audioPlayer.play();
+            } else {
+                nextSong(true);
+            }
+        }
+
+        function nextSong(autoTriggered = false) {
+            if (songsData.length === 0) return;
+
+            if (isShuffle) {
+                let nextIdx;
+                do {
+                    nextIdx = Math.floor(Math.random() * songsData.length);
+                } while (nextIdx === currentSongIndex && songsData.length > 1);
+                loadSong(nextIdx, true);
+            } else {
+                if (currentSongIndex < songsData.length - 1) {
+                    loadSong(currentSongIndex + 1, true);
+                } else {
+                    if (autoTriggered && repeatMode === 0) {
+                        isPlaying = false;
+                        currentTime = 0;
+                        audioPlayer.currentTime = 0;
+                        updatePlayerUI();
+                        return;
+                    }
+                    loadSong(0, true);
+                }
+            }
+        }
+
+        function prevSong() {
+            if (songsData.length === 0) return;
+
+            if (audioPlayer.currentTime > 4) {
+                audioPlayer.currentTime = 0;
+                currentTime = 0;
+                updatePlayerUI();
+                return;
+            }
+
+            const prevIdx = currentSongIndex > 0 ? currentSongIndex - 1 : songsData.length - 1;
+            loadSong(prevIdx, true);
+        }
+
+        function toggleShuffle() {
+            isShuffle = !isShuffle;
+            const btn = document.getElementById('btn-shuffle');
+            const dot = document.getElementById('shuffle-dot');
+            const heroBtn = document.getElementById('hero-shuffle-btn');
+
+            if (isShuffle) {
+                btn.classList.replace('text-gray-400', 'text-dh-emerald');
+                heroBtn.classList.replace('text-gray-400', 'text-dh-emerald');
+                dot.classList.remove('hidden');
+                showToast('Mode Acak Aktif', 'Lagu akan diputar secara acak.');
+            } else {
+                btn.classList.replace('text-dh-emerald', 'text-gray-400');
+                heroBtn.classList.replace('text-dh-emerald', 'text-gray-400');
+                dot.classList.add('hidden');
+                showToast('Mode Acak Nonaktif', 'Urutan lagu kembali normal.');
+            }
+        }
+
+        function toggleRepeat() {
+            repeatMode = (repeatMode + 1) % 3;
+            const btn = document.getElementById('btn-repeat');
+            const dot = document.getElementById('repeat-dot');
+
+            if (repeatMode === 0) {
+                btn.classList.replace('text-dh-emerald', 'text-gray-400');
+                btn.innerHTML = `<i class="fa-solid fa-repeat text-sm"></i><span id="repeat-dot" class="hidden w-1 h-1 rounded-full bg-dh-emerald absolute -bottom-1.5 left-1/2 -translate-x-1/2"></span>`;
+                showToast('Ulangi Mati', 'Pemutaran berhenti di akhir playlist.');
+            } else if (repeatMode === 1) {
+                btn.classList.replace('text-gray-400', 'text-dh-emerald');
+                dot.classList.remove('hidden');
+                showToast('Ulangi Semua', 'Seluruh playlist akan diputar berulang.');
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-repeat text-sm"></i><span class="text-[9px] font-bold absolute -top-1.5 -right-2 text-dh-emerald">1</span><span id="repeat-dot" class="w-1 h-1 rounded-full bg-dh-emerald absolute -bottom-1.5 left-1/2 -translate-x-1/2"></span>`;
+                showToast('Ulangi Satu Lagu', 'Lagu saat ini akan diputar terus-menerus.');
+            }
+        }
+
+        // ==========================================
+        // 8. INTERAKSI LIKE, VOLUME, SCRUBBER, FILTER
+        // ==========================================
+        function toggleSongLike(id) {
+            const song = songsData.find(s => s.id === id);
+            if (!song) return;
+            song.liked = !song.liked;
+
+            if (song.liked) {
+                showToast('Ditambahkan ke Favorit', `"${song.title}" disimpan ke Lagu Favorit Kamu.`, 'fa-heart');
+            } else {
+                showToast('Dihapus dari Favorit', `"${song.title}" dihapus dari koleksi favorit.`, 'fa-heart-crack');
+            }
+            updatePlayerUI();
+        }
+
+        function toggleCurrentLike() {
+            if (currentSongIndex >= 0 && songsData[currentSongIndex]) {
+                toggleSongLike(songsData[currentSongIndex].id);
+            }
+        }
+
+        function toggleSavePlaylist() {
+            isPlaylistSaved = !isPlaylistSaved;
+            const icon = document.getElementById('save-playlist-icon');
+            const text = document.getElementById('save-playlist-text');
+            const btn = document.getElementById('save-playlist-btn');
+
+            if (isPlaylistSaved) {
+                icon.className = 'fa-solid fa-bookmark text-dh-gold';
+                text.textContent = 'Tersimpan';
+                btn.classList.add('border-dh-gold', 'text-dh-gold');
+                showToast('Playlist Disimpan', 'PLAYLIST MUSIK DARUL HIKAM ditambahkan ke Koleksi Kamu.');
+            } else {
+                icon.className = 'fa-regular fa-bookmark';
+                text.textContent = 'Simpan Koleksi';
+                btn.classList.remove('border-dh-gold', 'text-dh-gold');
+                showToast('Dihapus dari Koleksi', 'Playlist dihapus dari daftar simpanan.');
+            }
+        }
+
+        // Progress Scrubber Event
+        const progressSlider = document.getElementById('progress-slider');
+        progressSlider.addEventListener('input', (e) => {
+            if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
+            const percent = parseFloat(e.target.value);
+            const seekTime = (percent / 100) * audioPlayer.duration;
+            audioPlayer.currentTime = seekTime;
+            currentTime = seekTime;
+            document.getElementById('progress-fill').style.width = `${percent}%`;
+            document.getElementById('current-time').textContent = formatTime(seekTime);
+        });
+
+        // Volume Control Event
+        const volumeSlider = document.getElementById('volume-slider');
+        volumeSlider.addEventListener('input', (e) => {
+            volume = parseInt(e.target.value, 10) / 100;
+            isMuted = volume === 0;
+            audioPlayer.muted = isMuted;
+            audioPlayer.volume = volume;
+            updateVolumeUI();
+        });
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            audioPlayer.muted = isMuted;
+            updateVolumeUI();
+        }
+
+        function updateVolumeUI() {
+            const volFill = document.getElementById('volume-fill');
+            const volIcon = document.getElementById('volume-icon');
+            const effectiveVol = isMuted ? 0 : volume * 100;
+
+            volFill.style.width = `${effectiveVol}%`;
+            volumeSlider.value = effectiveVol;
+
+            if (isMuted || effectiveVol === 0) {
+                volIcon.className = 'fa-solid fa-volume-xmark text-sm text-red-400';
+            } else if (effectiveVol < 50) {
+                volIcon.className = 'fa-solid fa-volume-low text-sm';
+            } else {
+                volIcon.className = 'fa-solid fa-volume-high text-sm';
+            }
+        }
+
+        // Search & Filter Events
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            if (searchQuery.length > 0) {
+                clearSearchBtn.classList.remove('hidden');
+            } else {
+                clearSearchBtn.classList.add('hidden');
+            }
+            renderSongList();
+        });
+
+        function clearSearch() {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderSongList();
+        }
+
+        function focusSearch() {
+            searchInput.focus();
+            document.getElementById('main-scroll-container').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterByCategory(category) {
+            activeCategory = category;
+            activeViewMode = 'all';
+            updateHeroHeader('all');
+
+            // Update styling pill kategori
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-dh-emerald text-dh-black transition-all shrink-0';
+                } else {
+                    btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white transition-all shrink-0';
+                }
+            });
+
+            renderSongList();
+        }
+
+        function selectPlaylistView(mode) {
+            activeViewMode = mode;
+            activeCategory = 'Semua';
+
+            // Reset kategori pills ke Semua
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                if (btn.dataset.cat === 'Semua') {
+                    btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-dh-emerald text-dh-black transition-all shrink-0';
+                } else {
+                    btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white transition-all shrink-0';
+                }
+            });
+
+            // Highlight Sidebar Item
+            const cardAll = document.getElementById('pl-card-all');
+            const cardLiked = document.getElementById('pl-card-liked');
+            const mobAll = document.getElementById('mob-nav-all');
+            const mobLiked = document.getElementById('mob-nav-liked');
+
+            if (mode === 'liked') {
+                cardLiked.classList.add('bg-dh-hover/80', 'border', 'border-dh-emerald/30');
+                cardAll.classList.remove('bg-dh-hover/80', 'border', 'border-dh-emerald/30');
+                mobLiked.classList.add('text-dh-emerald');
+                mobAll.classList.remove('text-dh-emerald');
+            } else {
+                cardAll.classList.add('bg-dh-hover/80', 'border', 'border-dh-emerald/30');
+                cardLiked.classList.remove('bg-dh-hover/80', 'border', 'border-dh-emerald/30');
+                mobAll.classList.add('text-dh-emerald');
+                mobLiked.classList.remove('text-dh-emerald');
+            }
+
+            updateHeroHeader(mode);
+            renderSongList();
+        }
+
+        function updateHeroHeader(mode) {
+            const titleEl = document.getElementById('hero-title');
+            const descEl = document.getElementById('hero-desc');
+            if (mode === 'liked') {
+                titleEl.textContent = 'LAGU FAVORIT KAMU';
+                descEl.textContent = 'Koleksi pribadi nasyid, mars, dan lantunan shalawat Darul Hikam yang telah Anda sukai.';
+            } else {
+                titleEl.textContent = 'PLAYLIST MUSIK DARUL HIKAM';
+                descEl.textContent = 'Kumpulan melodi inspiratif, Mars & Hymne Darul Hikam, nasyid kontemporer, serta lantunan shalawat akustik untuk menemani aktivitas belajar dan tadabbur.';
+            }
+        }
+
+        function filterSidebar(type) {
+            if (type === 'liked') {
+                selectPlaylistView('liked');
+            } else {
+                selectPlaylistView('all');
+            }
+        }
+
+        function setNav(navName) {
+            if (navName === 'beranda' || navName === 'koleksi') {
+                selectPlaylistView('all');
+                document.getElementById('main-scroll-container').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function resetFilters() {
+            clearSearch();
+            selectPlaylistView('all');
+        }
+
+        // ==========================================
+        // 8. INISIALISASI SAAT HALAMAN DIMUAT
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updatePlayerUI();
+            updateVolumeUI();
+        });
+    </script>
 </body>
 </html>
